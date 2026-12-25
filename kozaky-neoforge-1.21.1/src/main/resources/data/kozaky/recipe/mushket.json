@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["III", " FS", "  S"], "key": {"I": {"item": "minecraft:iron_ingot"}, "F": {"item": "minecraft:flint"}, "S": {"item": "minecraft:spruce_planks"}}, "result": {"id": "kozaky:mushket", "count": 1}}

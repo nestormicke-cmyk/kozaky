@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "L L",
+    "LYL"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "Y": {
+      "item": "minecraft:yellow_dye"
+    }
+  },
+  "result": {
+    "id": "kozaky:choboty",
+    "count": 1
+  }
+}

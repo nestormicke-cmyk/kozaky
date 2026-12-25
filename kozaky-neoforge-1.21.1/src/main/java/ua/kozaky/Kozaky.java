@@ -1,0 +1,115 @@
+package ua.kozaky;
+
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+@Mod(Kozaky.ID)
+public class Kozaky {
+    public static final String ID = "kozaky";
+    static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
+    static final DeferredRegister<ArmorMaterial> MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, ID);
+    static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
+
+    static final DeferredHolder<ArmorMaterial, ArmorMaterial> CLOTH = MATERIALS.register("cossack", () -> new ArmorMaterial(
+            Map.of(ArmorItem.Type.HELMET, 2, ArmorItem.Type.CHESTPLATE, 5, ArmorItem.Type.LEGGINGS, 4, ArmorItem.Type.BOOTS, 2),
+            15, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.LEATHER),
+            List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(ID, "cossack"))), 0.0F, 0.0F));
+
+    static final DeferredItem<Item> SHABLIA = weapon("shablia", 3, -2.0F);
+    static final DeferredItem<Item> BULAVA = weapon("bulava", 6, -3.1F);
+    static final DeferredItem<Item> PERNACH = weapon("pernach", 4, -2.7F);
+    static final DeferredItem<Item> BUNCHUK = ITEMS.register("bunchuk", () -> new Bunchuk(new Item.Properties().stacksTo(1)));
+    static final DeferredItem<Item> SHAPKA = armor("shapka", ArmorItem.Type.HELMET);
+    static final DeferredItem<Item> ZHUPAN = armor("zhupan", ArmorItem.Type.CHESTPLATE);
+    static final DeferredItem<Item> SHAROVARY = armor("sharovary", ArmorItem.Type.LEGGINGS);
+    static final DeferredItem<Item> CHOBOTY = armor("choboty", ArmorItem.Type.BOOTS);
+    static final DeferredItem<Item> SALO = food("salo", 6, 0.8F);
+    static final DeferredItem<Item> KULISH = food("kulish", 10, 0.7F);
+
+    static final DeferredHolder<ArmorMaterial, ArmorMaterial> OTAMAN = MATERIALS.register("otaman", () -> new ArmorMaterial(
+            Map.of(ArmorItem.Type.HELMET, 3, ArmorItem.Type.CHESTPLATE, 7), 20, SoundEvents.ARMOR_EQUIP_LEATHER,
+            () -> Ingredient.of(Items.GOLD_INGOT),
+            List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(ID, "otaman"))), 1.0F, 0.0F));
+    static final DeferredItem<Item> OTAMAN_SHAPKA = ITEMS.register("otaman_shapka", () -> new ArmorItem(OTAMAN, ArmorItem.Type.HELMET,
+            new Item.Properties().durability(ArmorItem.Type.HELMET.getDurability(25))));
+    static final DeferredItem<Item> OTAMAN_ZHUPAN = ITEMS.register("otaman_zhupan", () -> new ArmorItem(OTAMAN, ArmorItem.Type.CHESTPLATE,
+            new Item.Properties().durability(ArmorItem.Type.CHESTPLATE.getDurability(25))));
+    static final DeferredItem<Item> BORSHCH = dish("borshch", 12);
+    static final DeferredItem<Item> VARENYKY = dish("varenyky", 9);
+    static final DeferredItem<Item> UZVAR = dish("uzvar", 4);
+    static final DeferredItem<Item> KULI = ITEMS.registerSimpleItem("kuli", new Item.Properties());
+    static final DeferredItem<Item> PISTOL = ITEMS.register("pistol", () -> new GeoPistol(new Item.Properties().durability(200), 9.0F, 24, 60));
+    static final DeferredItem<Item> MUSHKET = ITEMS.register("mushket", () -> new GeoPistol(new Item.Properties().durability(250), 16.0F, 64, 100));
+    static final DeferredItem<Item> LIULKA = ITEMS.register("liulka", () -> new Toy(new Item.Properties().stacksTo(1), false));
+    static final DeferredItem<Item> BANDURA = ITEMS.register("bandura", () -> new Bandura(new Item.Properties().stacksTo(1)));
+
+    static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
+    static {
+        decor("glechyk", SoundType.DECORATED_POT);
+        decor("bochka", SoundType.WOOD);
+        var lava = BLOCKS.register("lava", () -> new Bench(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
+        ITEMS.registerSimpleBlockItem("lava", lava);
+    }
+
+    static void decor(String name, SoundType sound) {
+        var block = BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.of().strength(1.0F).sound(sound).noOcclusion());
+        ITEMS.registerSimpleBlockItem(name, block);
+    }
+
+    static DeferredItem<Item> dish(String name, int nutrition) {
+        return ITEMS.registerSimpleItem(name, new Item.Properties().stacksTo(16).food(new FoodProperties.Builder()
+                .nutrition(nutrition).saturationModifier(0.7F).usingConvertsTo(Items.BOWL).build()));
+    }
+
+    static DeferredItem<Item> weapon(String name, int damage, float speed) {
+        return ITEMS.register(name, () -> new SwordItem(Tiers.IRON,
+                new Item.Properties().attributes(SwordItem.createAttributes(Tiers.IRON, damage, speed))));
+    }
+
+    static DeferredItem<Item> armor(String name, ArmorItem.Type type) {
+        Holder<ArmorMaterial> material = CLOTH;
+        return ITEMS.register(name, () -> new ArmorItem(material, type,
+                new Item.Properties().durability(type.getDurability(15))));
+    }
+
+    static DeferredItem<Item> food(String name, int nutrition, float saturation) {
+        return ITEMS.registerSimpleItem(name, new Item.Properties().food(
+                new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build()));
+    }
+
+    public Kozaky(IEventBus bus) {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.EntityTickEvent.Post e) -> {
+            var seat = e.getEntity();
+            if (!seat.level().isClientSide && seat.getTags().contains("kozaky_seat") && seat.tickCount > 5 && !seat.isVehicle()) seat.discard();
+        });
+        bus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent e) ->
+                e.registrar("1").playToServer(Shoot.TYPE, Shoot.CODEC, (packet, context) -> context.enqueueWork(() -> {
+                    var player = context.player();
+                    if (player.getMainHandItem().getItem() instanceof Gun gun) gun.shoot(player.level(), player);
+                })));
+        TABS.register("main", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.kozaky"))
+                .icon(() -> new ItemStack(BULAVA.get()))
+                .displayItems((params, out) -> ITEMS.getEntries().forEach(i -> out.accept(i.get())))
+                .build());
+        MATERIALS.register(bus);
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        TABS.register(bus);
+    }
+}

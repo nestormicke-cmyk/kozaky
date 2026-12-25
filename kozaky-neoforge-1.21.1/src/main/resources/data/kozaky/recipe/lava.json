@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "WWW",
+  "S S"
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:oak_slab"
+  },
+  "S": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "id": "kozaky:lava",
+  "count": 1
+ }
+}
