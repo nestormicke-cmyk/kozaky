@@ -192,15 +192,15 @@ public class Kozaky {
                     if (player.getMainHandItem().getItem() instanceof Gun gun) gun.shoot(player.level(), player);
                 })));
         bus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent e) -> {
-            var net = e.registrar("1");
-            net.playToServer(BanduraPlay.TYPE, BanduraPlay.CODEC, (packet, context) -> context.enqueueWork(() -> {
+            var registrar = e.registrar("1");
+            registrar.playToServer(BanduraPlay.TYPE, BanduraPlay.CODEC, (packet, context) -> context.enqueueWork(() -> {
                 var player = context.player();
                 if (packet.track() >= 0 && !(player.getMainHandItem().getItem() instanceof Bandura)
                         && !(player.getOffhandItem().getItem() instanceof Bandura)) return;
                 net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
                         new BanduraSong(player.getId(), packet.track()));
             }));
-            net.playToClient(BanduraSong.TYPE, BanduraSong.CODEC, (packet, context) -> context.enqueueWork(
+            registrar.playToClient(BanduraSong.TYPE, BanduraSong.CODEC, (packet, context) -> context.enqueueWork(
                     () -> BanduraClient.receive(packet.entity(), packet.track())));
         });
         TABS.register("main", () -> CreativeModeTab.builder()
