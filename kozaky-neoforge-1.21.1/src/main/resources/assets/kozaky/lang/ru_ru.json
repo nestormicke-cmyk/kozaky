@@ -39,5 +39,18 @@
  "kozaky.brew.empty": "Порожньо. Потрібно: %s",
  "kozaky.brew.wait": "Готується: %s",
  "kozaky.brew.ready": "Готово: %s. Візьміть миску",
- "kozaky.song.3": "Вечір на Січі"
+ "kozaky.song.3": "Вечір на Січі",
+ "item.kozaky.spys": "Спис",
+ "item.kozaky.arkan": "Аркан",
+ "block.kozaky.litavry": "Литаври",
+ "block.kozaky.mishen": "Мішень",
+ "kozaky.target": "Очки: %s з 10 (відстань %s)",
+ "item.kozaky.dukat": "Дукат",
+ "item.kozaky.hramota": "Ханська грамота",
+ "block.kozaky.kurhan": "Курган",
+ "block.kozaky.viz": "Чумацький віз",
+ "kozaky.orda": "Ординець",
+ "kozaky.orda.alarm": "Орда в степу! До зброї!",
+ "kozaky.bought": "Чумак продав: %s",
+ "kozaky.viz": "Три дукати за товар. Візьміть дукати в руку"
 }

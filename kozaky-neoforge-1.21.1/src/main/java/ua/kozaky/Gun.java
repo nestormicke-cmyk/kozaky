@@ -45,6 +45,8 @@ public class Gun extends Item {
         if (!free) player.getInventory().getItem(slot).shrink(1);
         HitResult hit = ProjectileUtil.getHitResultOnViewVector(player, e -> !e.isSpectator() && e.isPickable(), range);
         if (hit instanceof EntityHitResult target) target.getEntity().hurt(level.damageSources().playerAttack(player), damage);
+        else if (hit instanceof net.minecraft.world.phys.BlockHitResult block
+                && level.getBlockState(block.getBlockPos()).getBlock() instanceof Mishen) Mishen.score(level, player, block);
         Vec3 muzzle = player.getEyePosition().add(player.getLookAngle().scale(1.6));
         server.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y - 0.2, muzzle.z, 25, 0.1, 0.1, 0.1, 0.03);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),

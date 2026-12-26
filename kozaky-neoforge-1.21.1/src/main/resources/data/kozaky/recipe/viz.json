@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "W W",
+  "PPP",
+  "S S"
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:wheat"
+  },
+  "P": {
+   "item": "minecraft:oak_planks"
+  },
+  "S": {
+   "item": "minecraft:stick"
+  }
+ },
+ "result": {
+  "id": "kozaky:viz",
+  "count": 1
+ }
+}

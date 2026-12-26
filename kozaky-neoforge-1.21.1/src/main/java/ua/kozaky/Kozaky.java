@@ -77,6 +77,20 @@ public class Kozaky {
         ITEMS.registerSimpleBlockItem(name, block);
     }
 
+    static {
+        var drums = BLOCKS.register("litavry", () -> new Litavry(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.METAL).noOcclusion()));
+        ITEMS.registerSimpleBlockItem("litavry", drums);
+        var target = BLOCKS.register("mishen", () -> new Mishen(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.WOOD).noOcclusion()));
+        ITEMS.registerSimpleBlockItem("mishen", target);
+    }
+
+    static {
+        var mound = BLOCKS.registerSimpleBlock("kurhan", BlockBehaviour.Properties.of().strength(2.0F).sound(SoundType.GRAVEL).noOcclusion());
+        ITEMS.registerSimpleBlockItem("kurhan", mound);
+        var cart = BLOCKS.register("viz", () -> new Viz(BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.WOOD).noOcclusion()));
+        ITEMS.registerSimpleBlockItem("viz", cart);
+    }
+
     static void decor(String name, SoundType sound) {
         var block = BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.of().strength(1.0F).sound(sound).noOcclusion());
         ITEMS.registerSimpleBlockItem(name, block);
@@ -90,6 +104,18 @@ public class Kozaky {
 
     static final DeferredItem<Item> KVAS = dish("kvas", 4);
     static final DeferredItem<Item> RYAZHANKA = dish("ryazhanka", 6);
+
+    static final DeferredItem<Item> ARKAN = ITEMS.register("arkan", () -> new Arkan(new Item.Properties().stacksTo(1)));
+    static final DeferredItem<Item> SPYS = ITEMS.register("spys", () -> new SwordItem(Tiers.IRON, new Item.Properties()
+            .attributes(SwordItem.createAttributes(Tiers.IRON, 4, -3.0F).withModifierAdded(
+                    net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE,
+                    new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                            ResourceLocation.fromNamespaceAndPath(ID, "spys_reach"), 1.5,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
+                    net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND))));
+
+    static final DeferredItem<Item> DUKAT = ITEMS.registerSimpleItem("dukat", new Item.Properties());
+    static final DeferredItem<Item> HRAMOTA = ITEMS.register("hramota", () -> new Hramota(new Item.Properties().stacksTo(16)));
 
     static DeferredItem<Item> dish(String name, int nutrition) {
         return ITEMS.registerSimpleItem(name, new Item.Properties().stacksTo(16).food(new FoodProperties.Builder()
