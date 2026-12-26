@@ -1,10 +1,6 @@
 package ua.kozaky;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ItemParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -53,12 +49,7 @@ public class Food extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!player.canEat(false)) return InteractionResult.PASS;
-        // one bite at a time, even if the button is held down
-        var data = player.getPersistentData();
-        if (!level.isClientSide && level.getGameTime() - data.getLong("kozaky_bite") >= 20) {
-            data.putLong("kozaky_bite", level.getGameTime());
-            ((ServerLevel) level).sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(this)),
-                    pos.getX() + 0.5, pos.getY() + 0.35, pos.getZ() + 0.5, 8, 0.15, 0.05, 0.15, 0.03);
+        if (!level.isClientSide) {
             player.getFoodData().eat(Math.max(1, nutrition / 2), saturation);
             level.playSound(null, pos, SoundEvents.GENERIC_EAT, SoundSource.PLAYERS, 1.0F, 1.0F);
             int bites = state.getValue(BITES);

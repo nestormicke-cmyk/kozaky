@@ -20,10 +20,7 @@ public class Quests {
     private static final Task[] TASKS = {
         new Task(Items.WHEAT, 24, 5), new Task(Items.LEATHER, 8, 6), new Task(Items.IRON_INGOT, 6, 7),
         new Task(Items.BREAD, 8, 4), new Task(Items.COD, 6, 5), new Task(Items.PORKCHOP, 8, 5),
-        new Task(null, 5, 12), new Task(null, 15, 32),
-        new Task(Items.COAL, 16, 5), new Task(Items.STRING, 10, 5), new Task(Items.APPLE, 8, 6),
-        new Task(Items.OAK_LOG, 24, 4), new Task(Items.SUGAR, 12, 5), new Task(Items.GUNPOWDER, 8, 9),
-        new Task(Items.GOLD_INGOT, 5, 14), new Task(null, 30, 70)
+        new Task(null, 5, 12), new Task(null, 15, 32)
     };
 
     private static CompoundTag data(Player player) {

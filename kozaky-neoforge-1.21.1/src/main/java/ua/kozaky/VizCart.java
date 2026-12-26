@@ -8,17 +8,13 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-/** The big chumak cart, drawn three times the size of the cart block. */
+/** The big chumak cart, drawn twice the size of the cart block. */
 public class VizCart extends Entity {
     static final DeferredHolder<EntityType<?>, EntityType<VizCart>> TYPE = Ordynets.TYPES.register("viz_cart",
-            () -> EntityType.Builder.<VizCart>of(VizCart::new, MobCategory.MISC).sized(3.2F, 2.6F)
+            () -> EntityType.Builder.<VizCart>of(VizCart::new, MobCategory.MISC).sized(3.4F, 1.8F)
                     .clientTrackingRange(10).build("viz_cart"));
 
     public VizCart(EntityType<? extends VizCart> type, Level level) { super(type, level); }
-
-    // the model is much longer than the hitbox
-    @Override
-    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() { return getBoundingBox().inflate(3, 1, 3); }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {}

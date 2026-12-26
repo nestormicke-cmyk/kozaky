@@ -74,10 +74,6 @@ public class Client {
         worn(Kozaky.KHREST.get(), false, 0.0F, 0.22F, -0.19F, 0, 0, 0, 0.35F);
         worn(Kozaky.KYSET.get(), false, 0.16F, 0.76F, -0.18F, 0, 0, 0, 0.35F);
         worn(Kozaky.POROKHIVNYTSIA.get(), false, -0.16F, 0.72F, -0.19F, 20, 0, 0, 0.4F);
-        worn(Kozaky.OBEREH.get(), false, 0.0F, 0.2F, -0.17F, 0, 0, 0, 0.4F);
-        worn(Kozaky.VOVCHYI_ZUB.get(), false, 0.0F, 0.17F, -0.18F, 0, 0, 0, 0.4F);
-        worn(Kozaky.KHUSTKA.get(), false, -0.2F, 0.74F, -0.17F, 0, 0, 0, 0.4F);
-        worn(Kozaky.LOZHKA.get(), false, 0.2F, 0.72F, -0.17F, 0, 0, 0, 0.35F);
         worn(Kozaky.SHABLIA.get(), false, 0.31F, 0.82F, 0.08F, 0, 40, 90, 0.75F);
         worn(Kozaky.MUSHKET.get(), false, 0.0F, 0.34F, 0.21F, 40, 90, 0, 0.75F);
         worn(Kozaky.BANDURA.get(), false, 0.0F, 0.38F, 0.22F, 30, 0, 0, 0.75F);

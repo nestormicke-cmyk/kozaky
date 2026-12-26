@@ -30,13 +30,7 @@ public class Visitors {
                     (int) (Math.cos(angle) * 28) + i % 3, 0, (int) (Math.sin(angle) * 28) + i / 3));
             chumak.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
             chumak.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
-            chumak.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(switch (level.random.nextInt(6)) {
-                case 0 -> Kozaky.SPYS.get();
-                case 1 -> Kozaky.PERNACH.get();
-                case 2 -> Kozaky.NAHAIKA.get();
-                case 3 -> Kozaky.KELEP.get();
-                default -> Kozaky.SHABLIA.get();
-            }));
+            chumak.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Kozaky.SHABLIA.get()));
             chumak.setCustomName(Component.translatable("entity.kozaky.chumak"));
             chumak.getPersistentData().putLong("kozaky_camp", camp.asLong());
             chumak.getPersistentData().putBoolean("kozaky_leader", i == 0);
@@ -61,14 +55,7 @@ public class Visitors {
     static void commands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("kozaky").requires(source -> source.hasPermission(2))
                 .then(Commands.literal("chumaky").executes(Visitors::callChumaks))
-                .then(Commands.literal("orda").executes(Visitors::callOrda)
-                        .then(Commands.argument("count", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 100))
-                                .executes(context -> {
-                                    ServerPlayer player = context.getSource().getPlayerOrException();
-                                    Orda.raid(player.serverLevel(), player,
-                                            com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "count"));
-                                    return 1;
-                                }))));
+                .then(Commands.literal("orda").executes(Visitors::callOrda)));
     }
 
     private static int callChumaks(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

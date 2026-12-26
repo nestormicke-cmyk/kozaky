@@ -35,10 +35,9 @@ public class Ordynets extends Monster implements RangedAttackMob {
         goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.15, false));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this, Ordynets.class));
-        // whoever is nearer: a player or a chumak
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false,
-                e -> e instanceof Player || e instanceof Chumak));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Chumak.class, true));
     }
 
     @Override

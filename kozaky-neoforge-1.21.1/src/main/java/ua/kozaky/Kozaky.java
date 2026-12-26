@@ -135,31 +135,9 @@ public class Kozaky {
     static final DeferredItem<Item> SULIIA = ITEMS.registerSimpleItem("suliia", new Item.Properties().stacksTo(1));
     static final DeferredItem<Item> PIDKOVA = ITEMS.register("pidkova", () -> new Pidkova(new Item.Properties().stacksTo(16)));
 
-    static final DeferredItem<Item> NAHAIKA = weapon("nahaika", 2, -1.6F);
-    static final DeferredItem<Item> KELEP = weapon("kelep", 5, -2.8F);
-    static final DeferredItem<Item> NIZH = weapon("nizh", 1, -1.2F);
-    static final DeferredItem<Item> KOVBASA = snack("kovbasa", 7, 0.7F);
-    static final DeferredItem<Item> PYRIZHOK = snack("pyrizhok", 4, 0.6F);
-    static final DeferredItem<Item> MEDOVUKHA = ITEMS.register("medovukha", () -> new Item(new Item.Properties().stacksTo(16)
-            .food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.5F).alwaysEdible()
-                    .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                            net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 600), 1.0F).build())) {
-        @Override
-        public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.DRINK; }
-    });
-    static final DeferredItem<Item> OBEREH = ITEMS.registerSimpleItem("obereh", new Item.Properties().stacksTo(1));
-    static final DeferredItem<Item> VOVCHYI_ZUB = ITEMS.registerSimpleItem("vovchyi_zub", new Item.Properties().stacksTo(1));
-    static final DeferredItem<Item> KHUSTKA = ITEMS.registerSimpleItem("khustka", new Item.Properties().stacksTo(1));
-    static final DeferredItem<Item> LOZHKA = ITEMS.registerSimpleItem("lozhka", new Item.Properties().stacksTo(1));
-
-    static DeferredItem<Item> snack(String name, int nutrition, float saturation) {
-        return ITEMS.registerSimpleItem(name, new Item.Properties().food(
-                new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build()));
-    }
-
     static DeferredItem<Item> dish(String name, int nutrition) {
         var block = Food.register(name, nutrition, 0.7F);
-        return ITEMS.register(name, () -> new Dish(block.get(), new Item.Properties().stacksTo(16)
+        return ITEMS.register(name, () -> new ItemNameBlockItem(block.get(), new Item.Properties().stacksTo(16)
                 .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(0.7F)
                         .usingConvertsTo(Items.BOWL).build())));
     }
@@ -177,7 +155,7 @@ public class Kozaky {
 
     static DeferredItem<Item> food(String name, int nutrition, float saturation) {
         var block = Food.register(name, nutrition, saturation);
-        return ITEMS.register(name, () -> new Dish(block.get(), new Item.Properties().food(
+        return ITEMS.register(name, () -> new ItemNameBlockItem(block.get(), new Item.Properties().food(
                 new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build())));
     }
 
@@ -191,18 +169,6 @@ public class Kozaky {
                     var player = context.player();
                     if (player.getMainHandItem().getItem() instanceof Gun gun) gun.shoot(player.level(), player);
                 })));
-        bus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent e) -> {
-            var registrar = e.registrar("1");
-            registrar.playToServer(BanduraPlay.TYPE, BanduraPlay.CODEC, (packet, context) -> context.enqueueWork(() -> {
-                var player = context.player();
-                if (packet.track() >= 0 && !(player.getMainHandItem().getItem() instanceof Bandura)
-                        && !(player.getOffhandItem().getItem() instanceof Bandura)) return;
-                net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
-                        new BanduraSong(player.getId(), packet.track()));
-            }));
-            registrar.playToClient(BanduraSong.TYPE, BanduraSong.CODEC, (packet, context) -> context.enqueueWork(
-                    () -> BanduraClient.receive(packet.entity(), packet.track())));
-        });
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.kozaky"))
                 .icon(() -> new ItemStack(BULAVA.get()))
