@@ -21,26 +21,82 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** A travelling salt trader. The first one of a party looks after the cart. */
-public class Chumak extends WanderingTrader {
+public class Chumak extends WanderingTrader implements net.minecraft.world.entity.monster.RangedAttackMob {
     static final DeferredHolder<EntityType<?>, EntityType<Chumak>> TYPE = Ordynets.TYPES.register("chumak",
             () -> EntityType.Builder.<Chumak>of(Chumak::new, MobCategory.CREATURE).sized(0.6F, 1.95F).build("chumak"));
 
     public Chumak(EntityType<? extends Chumak> type, Level level) { super(type, level); }
 
+    private boolean armed() { return !getMainHandItem().isEmpty(); }
+
+    private boolean gunner() { return getMainHandItem().is(Kozaky.MUSHKET.get()) || getMainHandItem().is(Kozaky.PISTOL.get()); }
+
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(2, new OpenDoorGoal(this, true));
-        if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation ground) ground.setCanOpenDoors(true);
         goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
         goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
-        goalSelector.addGoal(2, new MeleeAttackGoal(this, 0.7, true));
-        goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 0.55));
-        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.4));
-        goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        goalSelector.addGoal(7, new RandomLookAroundGoal(this));
-        targetSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal(this).setAlertOthers());
-        targetSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(this, Ordynets.class, true));
+        goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation ground) ground.setCanOpenDoors(true);
+        // the unarmed and the badly wounded run from raiders
+        goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Ordynets.class, 14.0F, 0.7, 0.85) {
+            @Override
+            public boolean canUse() { return (!armed() || getHealth() < 9) && super.canUse(); }
+        });
+        goalSelector.addGoal(3, new RangedAttackGoal(this, 0.6, 60, 20.0F) {
+            @Override
+            public boolean canUse() { return gunner() && super.canUse(); }
+        });
+        goalSelector.addGoal(4, new MeleeAttackGoal(this, 0.75, true) {
+            @Override
+            public boolean canUse() { return armed() && !gunner() && super.canUse(); }
+        });
+        goalSelector.addGoal(5, new Goal() {
+            { setFlags(java.util.EnumSet.of(Goal.Flag.MOVE)); }
+
+            private BlockPos home() {
+                var data = getPersistentData();
+                String key = data.contains("kozaky_home") ? "kozaky_home" : "kozaky_camp";
+                return data.contains(key) ? BlockPos.of(data.getLong(key)) : null;
+            }
+
+            @Override
+            public boolean canUse() {
+                BlockPos home = home();
+                double radius = level().isNight() ? 2.5 : 9;
+                return getTarget() == null && home != null && !home.closerToCenterThan(position(), radius);
+            }
+
+            @Override
+            public void start() {
+                BlockPos home = home();
+                getNavigation().moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0.55);
+            }
+
+            @Override
+            public boolean canContinueToUse() { return getTarget() == null && !getNavigation().isDone(); }
+        });
+        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.45));
+        goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+        targetSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal(this));
+        targetSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(this, Ordynets.class, false));
+        targetSelector.addGoal(3, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(this,
+                net.minecraft.world.entity.monster.Monster.class, 10, true, false,
+                e -> !(e instanceof net.minecraft.world.entity.monster.Creeper)
+                        && !(e instanceof net.minecraft.world.entity.monster.EnderMan)));
+        targetSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<>(this, Player.class,
+                10, true, false, Stosunky::enemy));
+    }
+
+    @Override
+    public void performRangedAttack(net.minecraft.world.entity.LivingEntity target, float power) {
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel server)) return;
+        swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        var muzzle = getEyePosition().add(getLookAngle());
+        server.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, muzzle.x, muzzle.y - 0.2, muzzle.z, 20, 0.1, 0.1, 0.1, 0.02);
+        playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.0F, 1.8F);
+        if (random.nextInt(4) != 0) target.hurt(damageSources().mobAttack(this), 9.0F);
     }
 
     @Override
@@ -57,6 +113,10 @@ public class Chumak extends WanderingTrader {
                     player.displayClientMessage(net.minecraft.network.chat.Component.translatable("kozaky.captive.thanks"), false);
                 }
             }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (Stosunky.enemy(player) && isAlive()) {
+            if (!level().isClientSide) player.displayClientMessage(net.minecraft.network.chat.Component.translatable("kozaky.noenemy"), true);
             return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
         }
         if (player.isShiftKeyDown() && isAlive()) {
@@ -145,9 +205,9 @@ public class Chumak extends WanderingTrader {
         var data = getPersistentData();
         int age = data.getInt("kozaky_age") + 1;
         data.putInt("kozaky_age", age);
+        if (tickCount % 80 == 0 && getTarget() == null) heal(1.0F);
         if (data.contains("kozaky_camp")) {
             BlockPos camp = BlockPos.of(data.getLong("kozaky_camp"));
-            if (!hasRestriction()) restrictTo(camp, 7);
             // the leader unpacks on arrival, or after half a minute
             if (data.getBoolean("kozaky_leader") && !data.getBoolean("kozaky_unpacked")
                     && (age > 600 || camp.closerToCenterThan(position(), 6))) {
@@ -155,10 +215,6 @@ public class Chumak extends WanderingTrader {
             }
         }
         if (data.contains("kozaky_camp") && age > 20000 && !isTrading()) discard();
-        // villagers go home for the night
-        if (data.contains("kozaky_home") && age % 100 == 1) {
-            restrictTo(BlockPos.of(data.getLong("kozaky_home")), level().isNight() ? 2 : 9);
-        }
     }
 
     private void unpack(net.minecraft.nbt.CompoundTag data, BlockPos camp) {

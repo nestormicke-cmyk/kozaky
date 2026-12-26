@@ -98,7 +98,10 @@ public class Stepovyk {
     private static boolean place(ServerLevel level, String kind, BlockPos ground) {
         return switch (kind) {
             case "mazanka" -> Mazanka.build(level, ground.offset(-5, 0, -3));
-            case "khutir" -> Khata.khutir(level, ground);
+            case "khutir" -> {
+                int roll = level.getRandom().nextInt(100);
+                yield Mista.build(level, ground, roll < 50 ? 1 : roll < 82 ? 2 : 3);
+            }
             case "sich" -> untouched(level, ground, -14, 14, -14, 14) && Sporudy.build(kind, level, ground);
             case "stan" -> untouched(level, ground, -13, 13, -13, 13) && Sporudy.build(kind, level, ground);
             case "mlyn" -> untouched(level, ground, -7, 7, -5, 5) && Sporudy.build(kind, level, ground);

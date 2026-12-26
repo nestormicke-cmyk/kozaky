@@ -103,6 +103,11 @@ public class Kozaky {
         ITEMS.registerSimpleBlockItem("kahanets", lamp);
     }
 
+    static {
+        var pipe = BLOCKS.register("komyn", () -> new Komyn(BlockBehaviour.Properties.of().strength(0.8F).sound(SoundType.STONE).noOcclusion()));
+        ITEMS.registerSimpleBlockItem("komyn", pipe);
+    }
+
     static void decor(String name, SoundType sound) {
         var block = BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.of().strength(1.0F).sound(sound).noOcclusion());
         ITEMS.registerSimpleBlockItem(name, block);

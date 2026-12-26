@@ -121,5 +121,16 @@
  "kozaky.freed": "Визволений козак",
  "kozaky.captive.guards": "Спершу здолайте варту!",
  "kozaky.captive.thanks": "«Дякую, брате! Ось усе, що маю» (8 дукатів)",
- "kozaky.brew.need.zhorna": "Порожньо. Потрібна пшениця"
+ "kozaky.brew.need.zhorna": "Порожньо. Потрібна пшениця",
+ "block.kozaky.komyn": "Комин",
+ "kozaky.fame": "Слава: %s (%s)",
+ "kozaky.rank.enemy": "ворог",
+ "kozaky.rank.suspect": "під підозрою",
+ "kozaky.rank.novyk": "новик",
+ "kozaky.rank.kozak": "козак",
+ "kozaky.rank.sotnyk": "сотник",
+ "kozaky.rank.polkovnyk": "полковник",
+ "kozaky.noenemy": "«З ворогом не торгуємо!»",
+ "kozaky.truce": "Ординець узяв викуп. Цілий день орда вас не чіпатиме",
+ "kozaky.murza": "Мурза"
 }

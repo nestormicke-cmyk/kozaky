@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kozaky:block/komyn", "y": 0}, "facing=east": {"model": "kozaky:block/komyn", "y": 90}, "facing=south": {"model": "kozaky:block/komyn", "y": 180}, "facing=west": {"model": "kozaky:block/komyn", "y": 270}}}

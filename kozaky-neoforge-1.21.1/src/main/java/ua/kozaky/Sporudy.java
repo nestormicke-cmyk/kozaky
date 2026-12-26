@@ -40,7 +40,7 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
 
     static boolean build(String kind, WorldGenLevel level, BlockPos o) {
         return switch (kind) {
-            case "khutir" -> Khata.khutir(level, o);
+            case "khutir" -> Mista.build(level, o, 1);
             case "sich" -> sich(level, o);
             case "stan" -> stan(level, o);
             default -> mlyn(level, o);
@@ -150,6 +150,28 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
                 for (int y = 1; y <= top; y++) set(level, o, p[0], y, p[1], log);
             }
         }
+        // earth rampart outside and a walk for the guards inside
+        for (int i = -r - 2; i <= r + 2; i++) for (int k = 1; k <= 2; k++) {
+            for (int[] p : new int[][] {{i, -r - k}, {i, r + k}, {-r - k, i}, {r + k, i}}) {
+                if (p[1] < -r && Math.abs(p[0]) <= 2) continue;
+                for (int y = 1; y <= 3 - k; y++) set(level, o, p[0], y, p[1], y == 3 - k ? Blocks.GRASS_BLOCK : Blocks.COARSE_DIRT);
+            }
+        }
+        for (int i = -r + 4; i <= r - 4; i++) {
+            set(level, o, i, 2, r - 1, Blocks.SPRUCE_SLAB);
+            set(level, o, -r + 1, 2, i, Blocks.SPRUCE_SLAB);
+            set(level, o, r - 1, 2, i, Blocks.SPRUCE_SLAB);
+        }
+        // gate tower
+        for (int x : new int[] {-3, 3}) for (int y = 1; y <= 7; y++) set(level, o, x, y, -r, log);
+        for (int x = -3; x <= 3; x++) for (int z = -r - 1; z <= -r + 1; z++) {
+            set(level, o, x, 5, z, Blocks.SPRUCE_PLANKS);
+            set(level, o, x, 8, z, Blocks.DARK_OAK_PLANKS);
+        }
+        for (int x = -2; x <= 2; x++) set(level, o, x, 9, -r, Blocks.DARK_OAK_PLANKS);
+        set(level, o, 0, 10, -r, flag);
+        set(level, o, -2, 4, -r - 1, Blocks.LANTERN);
+        set(level, o, 2, 4, -r - 1, Blocks.LANTERN);
         // watchtowers in the corners
         for (int sx : new int[] {-1, 1}) for (int sz : new int[] {-1, 1}) {
             int cx = sx * (r - 2), cz = sz * (r - 2);
@@ -182,7 +204,7 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
         person(level, o.offset(0, 1, 0), "kozaky.otaman", Kozaky.BULAVA.get(), null);
         for (int i = 0; i < 7; i++) {
             person(level, o.offset(-6 + i * 2, 1, i % 2 == 0 ? 1 : -1), "kozaky.kozak",
-                    i % 2 == 0 ? Kozaky.SHABLIA.get() : Kozaky.SPYS.get(), null);
+                    i % 3 == 0 ? Kozaky.MUSHKET.get() : i % 3 == 1 ? Kozaky.SHABLIA.get() : Kozaky.SPYS.get(), null);
         }
         return true;
     }

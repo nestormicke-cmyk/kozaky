@@ -31,6 +31,7 @@ public class Visitors {
             chumak.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
             chumak.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
             chumak.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Kozaky.SHABLIA.get()));
+            if (i % 3 == 1) Stosunky.arm(chumak, level.random);
             chumak.setCustomName(Component.translatable("entity.kozaky.chumak"));
             chumak.getPersistentData().putLong("kozaky_camp", camp.asLong());
             chumak.getPersistentData().putBoolean("kozaky_leader", i == 0);
@@ -53,6 +54,23 @@ public class Visitors {
 
     @SubscribeEvent
     static void commands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("slava").executes(context -> {
+            ServerPlayer player = context.getSource().getPlayerOrException();
+            int fame = Stosunky.fame(player);
+            player.displayClientMessage(Component.translatable("kozaky.fame", fame, Stosunky.rank(fame)), false);
+            return 1;
+        }));
+        for (int size = 2; size <= 3; size++) {
+            int n = size;
+            event.getDispatcher().register(Commands.literal("kozaky").requires(source -> source.hasPermission(2))
+                    .then(Commands.literal(n == 2 ? "selo" : "misto").executes(context -> {
+                        ServerPlayer player = context.getSource().getPlayerOrException();
+                        if (!Mista.build(player.serverLevel(), player.blockPosition().offset(0, -1, 24), n)) {
+                            player.displayClientMessage(Component.translatable("kozaky.mazanka.nospace"), false);
+                        }
+                        return 1;
+                    })));
+        }
         for (String name : Sporudy.NAMES) {
             event.getDispatcher().register(Commands.literal("kozaky").requires(source -> source.hasPermission(2))
                     .then(Commands.literal(name).executes(context -> {

@@ -38,6 +38,13 @@ public class Orda {
             mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(i % 3 == 0 ? net.minecraft.world.item.Items.BOW : Kozaky.SHABLIA.get()));
             mob.setCustomName(Component.translatable("kozaky.orda"));
             mob.addTag("kozaky_orda");
+            if (i == 1 && count >= 8) {
+                mob.addTag("kozaky_murza");
+                mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(70);
+                mob.setHealth(70);
+                mob.setCustomName(Component.translatable("kozaky.murza"));
+                mob.setCustomNameVisible(true);
+            }
             mob.setTarget(player);
             if (level.addFreshEntity(mob)) spawned++;
         }

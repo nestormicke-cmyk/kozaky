@@ -86,14 +86,14 @@ public class Khata {
         return state.hasProperty(property) ? state.setValue(property, value) : state;
     }
 
-    private static BlockState sides(BlockState state, boolean n, boolean e, boolean s, boolean w) {
+    static BlockState sides(BlockState state, boolean n, boolean e, boolean s, boolean w) {
         state = with(state, BlockStateProperties.NORTH, n);
         state = with(state, BlockStateProperties.EAST, e);
         state = with(state, BlockStateProperties.SOUTH, s);
         return with(state, BlockStateProperties.WEST, w);
     }
 
-    private static BlockState turned(Block block, Direction direction) {
+    static BlockState turned(Block block, Direction direction) {
         return with(block.defaultBlockState(), BlockStateProperties.HORIZONTAL_FACING, direction);
     }
 
@@ -102,7 +102,7 @@ public class Khata {
         return BuiltInRegistries.BLOCK.containsKey(id) ? BuiltInRegistries.BLOCK.get(id) : otherwise;
     }
 
-    private static Block own(String name) { return find(Kozaky.ID, name, Blocks.AIR); }
+    static Block own(String name) { return find(Kozaky.ID, name, Blocks.AIR); }
 
     private static <T> T pick(RandomSource random, List<T> list) { return Mazanka.pick(random, list); }
 
@@ -197,6 +197,7 @@ public class Khata {
         int m = random.nextBoolean() ? 1 : -1;
         int oven = m > 0 ? 3 : -4;
         p.put(oven, 1, 3, turned(own("pich"), Direction.NORTH));
+        p.put(oven + 1, 3, 3, turned(own("komyn"), Direction.NORTH));
         p.put(4 * m, 1, 1, own(pick(random, List.of("bochka", "glechyk", "kazan"))));
         if (random.nextBoolean()) p.put(4 * m, 1, 0, own(pick(random, List.of("bochka", "glechyk", "zhorna"))));
         // table with benches by the far wall
@@ -285,7 +286,7 @@ public class Khata {
         for (int i = random.nextInt(4); i > 0; i--) animal(p, EntityType.CHICKEN, -7, -4 + i);
     }
 
-    private static void tree(Plan p, int x, int z, RandomSource random) {
+    static void tree(Plan p, int x, int z, RandomSource random) {
         boolean cherry = random.nextInt(3) != 0;
         BlockState leaves = (cherry ? Blocks.CHERRY_LEAVES : Blocks.OAK_LEAVES).defaultBlockState()
                 .setValue(BlockStateProperties.PERSISTENT, true);
@@ -295,7 +296,7 @@ public class Khata {
         p.fill(x, 1, z, x, 4, z, (cherry ? Blocks.CHERRY_LOG : Blocks.OAK_LOG).defaultBlockState());
     }
 
-    private static void animal(Plan p, EntityType<? extends Mob> type, int x, int z) {
+    static void animal(Plan p, EntityType<? extends Mob> type, int x, int z) {
         Mob mob = type.create(p.level().getLevel());
         if (mob == null) return;
         BlockPos at = p.at(x, 1, z);
@@ -304,76 +305,19 @@ public class Khata {
         p.level().addFreshEntity(mob);
     }
 
-    private static void villager(Plan p, int x, int z) {
+    static void villager(Plan p, int x, int z) {
         Chumak chumak = Chumak.TYPE.get().create(p.level().getLevel());
         if (chumak == null) return;
         BlockPos at = p.at(x, 1, z);
         chumak.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
         chumak.getPersistentData().putLong("kozaky_home", at.asLong());
+        Stosunky.arm(chumak, p.level().getRandom());
         chumak.setCustomName(Component.translatable("kozaky.selianyn"));
         chumak.setPersistenceRequired();
         p.level().addFreshEntity(chumak);
     }
 
-    /** A square with houses around it, doors to the middle, and farm lots in the corners. */
-    static boolean khutir(WorldGenLevel level, BlockPos center) {
-        RandomSource random = level.getRandom();
-        Plan middle = new Plan(level, center, Rotation.NONE);
-        if (!middle.free(8)) return false;
-        int built = 0;
-        List<Direction> spots = new ArrayList<>(List.of(SIDES));
-        for (Direction side : spots) {
-            BlockPos at = center.relative(side, 19);
-            if (house(level, at, facing(side.getOpposite()))) {
-                built++;
-                Plan home = new Plan(level, at, facing(side.getOpposite()));
-                villager(home, 0, -1);
-                if (random.nextBoolean()) villager(home, 1, -7);
-                for (int i = 9; i <= 11; i++) level.setBlock(center.relative(side, i), Blocks.DIRT_PATH.defaultBlockState(), 2);
-            }
-        }
-        if (built < 2) return false;
-        middle.level(8);
-        for (int x = -8; x <= 8; x++) {
-            middle.put(x, 0, 0, Blocks.DIRT_PATH);
-            middle.put(0, 0, x, Blocks.DIRT_PATH);
-        }
-        well(middle, 3, 3);
-        tree(middle, -5, -5, random);
-        middle.put(-3, 1, -5, turned(own("lava"), Direction.EAST));
-        middle.put(-5, 1, -3, turned(own("lava"), Direction.SOUTH));
-        middle.put(4, 1, -4, own("litavry"));
-        middle.put(-4, 1, 4, own("viz"));
-        // corner lots: stable, field, orchard, apiary
-        List<Integer> kinds = new ArrayList<>(List.of(0, 1, 2, 3));
-        for (int dx : new int[] {-18, 18}) for (int dz : new int[] {-18, 18}) {
-            int kind = kinds.remove(random.nextInt(kinds.size()));
-            Plan lot = new Plan(level, center.offset(dx, 0, dz), Rotation.NONE);
-            if (!lot.free(7)) continue;
-            lot.level(7);
-            switch (kind) {
-                case 0 -> stable(lot, random);
-                case 1 -> field(lot, random);
-                case 2 -> {
-                    for (int x : new int[] {-4, 3}) for (int z : new int[] {-4, 3}) tree(lot, x, z, random);
-                    animal(lot, EntityType.SHEEP, 0, 0);
-                    animal(lot, EntityType.SHEEP, 1, 1);
-                }
-                default -> {
-                    for (int x = -5; x <= 5; x += 3) for (int z = -3; z <= 3; z += 6) {
-                        lot.put(x, 1, z, Blocks.OAK_FENCE);
-                        lot.put(x, 2, z, Blocks.BEEHIVE);
-                    }
-                    for (int i = 0; i < 24; i++) {
-                        lot.put(random.nextInt(13) - 6, 1, random.nextInt(5) - 2, random.nextBoolean() ? Blocks.CORNFLOWER : Blocks.DANDELION);
-                    }
-                }
-            }
-        }
-        return true;
-    }
-
-    private static void well(Plan p, int x, int z) {
+    static void well(Plan p, int x, int z) {
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
             if (dx != 0 || dz != 0) p.put(x + dx, 1, z + dz, Blocks.STRIPPED_OAK_LOG);
         }
@@ -384,7 +328,7 @@ public class Khata {
         p.put(x, 3, z, Blocks.CHAIN);
     }
 
-    private static void stable(Plan p, RandomSource random) {
+    static void stable(Plan p, RandomSource random) {
         for (int x : new int[] {-5, 0, 5}) for (int z : new int[] {0, 5}) p.fill(x, 1, z, x, 3, z, Blocks.OAK_LOG.defaultBlockState());
         for (int x = -6; x <= 6; x++) {
             for (int z = -1; z <= 6; z++) p.put(x, z < 1 || z > 4 ? 4 : 5, z, Blocks.SPRUCE_SLAB);
@@ -400,7 +344,7 @@ public class Khata {
         animal(p, random.nextBoolean() ? EntityType.COW : EntityType.PIG, 0, -2);
     }
 
-    private static void field(Plan p, RandomSource random) {
+    static void field(Plan p, RandomSource random) {
         Block crop = pick(random, List.of(Blocks.WHEAT, Blocks.CARROTS, Blocks.BEETROOTS, Blocks.POTATOES));
         for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) {
             if (z % 4 == 0) {

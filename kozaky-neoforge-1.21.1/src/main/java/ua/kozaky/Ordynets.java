@@ -35,10 +35,32 @@ public class Ordynets extends Monster implements RangedAttackMob {
         goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.15, false));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        goalSelector.addGoal(1, new AvoidEntityGoal<>(this, net.minecraft.world.entity.LivingEntity.class, 24.0F, 1.2, 1.4,
+                e -> e instanceof Player || e instanceof Chumak) {
+            @Override
+            public boolean canUse() { return getTags().contains("kozaky_flee") && super.canUse(); }
+        });
+        targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+                e -> !Stosunky.truce(e) && !getTags().contains("kozaky_flee")));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Chumak.class, 10, true, false,
                 e -> !e.getTags().contains("kozaky_captive")));
+    }
+
+    // ten ducats buy a day of peace
+    @Override
+    protected net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (!held.is(Kozaky.DUKAT.get()) || held.getCount() < 10) return super.mobInteract(player, hand);
+        if (!level().isClientSide) {
+            if (!player.getAbilities().instabuild) held.shrink(10);
+            Stosunky.data(player).putLong("kozaky_truce", level().getGameTime() + 24000);
+            for (Ordynets other : level().getEntitiesOfClass(Ordynets.class, getBoundingBox().inflate(32))) {
+                if (other.getTarget() == player) other.setTarget(null);
+            }
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("kozaky.truce"), false);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
     }
 
     @Override
