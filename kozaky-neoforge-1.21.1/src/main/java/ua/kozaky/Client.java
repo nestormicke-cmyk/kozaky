@@ -158,6 +158,13 @@ public class Client {
         }
 
         @SubscribeEvent
+        static void crosshair(net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre event) {
+            if (aim > 0 && event.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CROSSHAIR)) {
+                event.setCanceled(true);
+            }
+        }
+
+        @SubscribeEvent
         static void zoom(ComputeFovModifierEvent event) {
             if (event.getPlayer() instanceof LocalPlayer player && aiming(player)) {
                 event.setNewFovModifier(event.getNewFovModifier() * 0.7F);

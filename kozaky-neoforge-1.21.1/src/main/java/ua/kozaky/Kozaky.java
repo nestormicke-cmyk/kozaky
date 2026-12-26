@@ -12,6 +12,10 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -60,10 +64,17 @@ public class Kozaky {
 
     static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     static {
-        decor("glechyk", SoundType.DECORATED_POT);
-        decor("bochka", SoundType.WOOD);
+        brew("glechyk", SoundType.DECORATED_POT, Block.box(3, 0, 3, 13, 14, 13), () -> Items.MILK_BUCKET, "ryazhanka");
+        brew("bochka", SoundType.WOOD, Block.box(1, 0, 1, 15, 16, 15), () -> Items.BREAD, "kvas");
+        brew("kazan", SoundType.METAL, Block.box(2, 0, 2, 14, 11, 14), () -> Items.PORKCHOP, "kulish");
         var lava = BLOCKS.register("lava", () -> new Bench(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
         ITEMS.registerSimpleBlockItem("lava", lava);
+    }
+
+    static void brew(String name, SoundType sound, VoxelShape shape, Supplier<Item> input, String output) {
+        var block = BLOCKS.register(name, () -> new Brew(BlockBehaviour.Properties.of().strength(1.0F).sound(sound).noOcclusion(),
+                shape, input, () -> BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(ID, output))));
+        ITEMS.registerSimpleBlockItem(name, block);
     }
 
     static void decor(String name, SoundType sound) {
@@ -76,6 +87,9 @@ public class Kozaky {
     static final DeferredItem<Item> KHREST = ITEMS.registerSimpleItem("khrest", new Item.Properties().stacksTo(1));
     static final DeferredItem<Item> KYSET = ITEMS.registerSimpleItem("kyset", new Item.Properties().stacksTo(1));
     static final DeferredItem<Item> POROKHIVNYTSIA = ITEMS.registerSimpleItem("porokhivnytsia", new Item.Properties().stacksTo(1));
+
+    static final DeferredItem<Item> KVAS = dish("kvas", 4);
+    static final DeferredItem<Item> RYAZHANKA = dish("ryazhanka", 6);
 
     static DeferredItem<Item> dish(String name, int nutrition) {
         return ITEMS.registerSimpleItem(name, new Item.Properties().stacksTo(16).food(new FoodProperties.Builder()
