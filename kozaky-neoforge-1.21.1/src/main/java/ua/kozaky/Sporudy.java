@@ -118,15 +118,17 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
     private static boolean khutir(WorldGenLevel level, BlockPos o) {
         if (!prepare(level, o, -16, 16, -15, 11)) return false;
         Mazanka.build(level, o.offset(-13, 0, 0));
-        Mazanka.build(level, o.offset(3, 0, 0));
+        if (level.getRandom().nextInt(3) != 0) Mazanka.build(level, o.offset(3, 0, 0));
         well(level, o, -4, -10);
+        var crops = java.util.List.of(Blocks.WHEAT, Blocks.CARROTS, Blocks.BEETROOTS, Blocks.POTATOES);
+        int shift = level.getRandom().nextInt(16);
         for (int x = 4; x <= 14; x++) for (int z = -14; z <= -8; z++) {
             if (z == -11) {
                 set(level, o, x, 0, z, Blocks.WATER);
                 continue;
             }
             set(level, o, x, 0, z, Blocks.FARMLAND.defaultBlockState().setValue(BlockStateProperties.MOISTURE, 7));
-            Block crop = x < 8 ? Blocks.WHEAT : x < 11 ? Blocks.CARROTS : Blocks.BEETROOTS;
+            Block crop = crops.get((x + shift) / 4 % crops.size());
             set(level, o, x, 1, z, crop);
         }
         for (int i = 0; i < 4; i++) {
@@ -138,12 +140,14 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
     private static boolean sich(WorldGenLevel level, BlockPos o) {
         int r = 14;
         if (!prepare(level, o, -r, r, -r, r)) return false;
+        Block log = Mazanka.pick(level.getRandom(), java.util.List.of(Blocks.SPRUCE_LOG, Blocks.OAK_LOG, Blocks.DARK_OAK_LOG));
+        Block flag = Mazanka.pick(level.getRandom(), java.util.List.of(Blocks.RED_WOOL, Blocks.BLUE_WOOL, Blocks.BLACK_WOOL, Blocks.GREEN_WOOL));
         // palisade with a gate to the north
         for (int i = -r; i <= r; i++) {
             for (int[] p : new int[][] {{i, -r}, {i, r}, {-r, i}, {r, i}}) {
                 if (p[1] == -r && Math.abs(p[0]) <= 2) continue;
                 int top = Math.floorMod(i, 2) == 0 ? 4 : 3;
-                for (int y = 1; y <= top; y++) set(level, o, p[0], y, p[1], Blocks.SPRUCE_LOG);
+                for (int y = 1; y <= top; y++) set(level, o, p[0], y, p[1], log);
             }
         }
         // watchtowers in the corners
@@ -168,7 +172,7 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
         kurin(level, o, -3, 6);
         // the square
         for (int y = 1; y <= 8; y++) set(level, o, 0, y, 2, Blocks.SPRUCE_FENCE);
-        for (int x = 1; x <= 4; x++) for (int y = 6; y <= 8; y++) set(level, o, x, y, 2, y == 7 ? Blocks.YELLOW_WOOL : Blocks.RED_WOOL);
+        for (int x = 1; x <= 4; x++) for (int y = 6; y <= 8; y++) set(level, o, x, y, 2, y == 7 ? Blocks.YELLOW_WOOL : flag);
         set(level, o, 0, 1, -3, Blocks.CAMPFIRE);
         set(level, o, 3, 1, -3, own("kazan"));
         set(level, o, -3, 1, -3, own("litavry"));
@@ -203,7 +207,10 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
 
     private static boolean stan(WorldGenLevel level, BlockPos o) {
         if (!prepare(level, o, -13, 13, -13, 13)) return false;
-        Block[] colors = {Blocks.BROWN_WOOL, Blocks.GRAY_WOOL, Blocks.RED_WOOL, Blocks.WHITE_WOOL};
+        var wool = java.util.List.of(Blocks.BROWN_WOOL, Blocks.GRAY_WOOL, Blocks.RED_WOOL, Blocks.WHITE_WOOL,
+                Blocks.BLACK_WOOL, Blocks.GREEN_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.YELLOW_WOOL);
+        Block[] colors = new Block[4];
+        for (int i = 0; i < 4; i++) colors[i] = Mazanka.pick(level.getRandom(), wool);
         int[][] tents = {{-8, -7}, {8, -7}, {-8, 7}, {8, 7}};
         for (int i = 0; i < 4; i++) {
             int cx = tents[i][0], cz = tents[i][1];
@@ -238,7 +245,7 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
         }
         person(level, o.offset(-1, 1, 9), "kozaky.branets", null, "kozaky_captive");
         person(level, o.offset(1, 1, 10), "kozaky.branets", null, "kozaky_captive");
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0, guards = 5 + level.getRandom().nextInt(4); i < guards; i++) {
             Ordynets guard = Ordynets.TYPE.get().create(level.getLevel());
             if (guard != null) {
                 guard.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(
@@ -252,11 +259,13 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
 
     private static boolean mlyn(WorldGenLevel level, BlockPos o) {
         if (!prepare(level, o, -7, 7, -5, 5)) return false;
+        Block boards = Mazanka.pick(level.getRandom(), java.util.List.of(Blocks.SPRUCE_PLANKS, Blocks.OAK_PLANKS, Blocks.CALCITE));
+        Block sail = Mazanka.pick(level.getRandom(), java.util.List.of(Blocks.WHITE_WOOL, Blocks.BROWN_WOOL, Blocks.LIGHT_GRAY_WOOL));
         for (int y = 1; y <= 10; y++) {
             int s = y < 5 ? 3 : 2;
             for (int x = -s; x <= s; x++) for (int z = -s; z <= s; z++) {
                 if (Math.abs(x) == s || Math.abs(z) == s) {
-                    set(level, o, x, y, z, Math.abs(x) == s && Math.abs(z) == s ? Blocks.SPRUCE_LOG : Blocks.SPRUCE_PLANKS);
+                    set(level, o, x, y, z, Math.abs(x) == s && Math.abs(z) == s ? Blocks.SPRUCE_LOG : boards);
                 }
             }
         }
@@ -271,7 +280,7 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
         for (int sx : new int[] {-1, 1}) for (int sy : new int[] {-1, 1}) {
             for (int i = 1; i <= 5; i++) {
                 set(level, o, sx * i, 8 + sy * i, -4, Blocks.SPRUCE_PLANKS);
-                if (i > 1 && 8 + sy * i > 2) set(level, o, sx * i, 8 + sy * (i - 1), -4, Blocks.WHITE_WOOL);
+                if (i > 1 && 8 + sy * i > 2) set(level, o, sx * i, 8 + sy * (i - 1), -4, sail);
             }
         }
         set(level, o, -1, 1, 1, own("zhorna"));

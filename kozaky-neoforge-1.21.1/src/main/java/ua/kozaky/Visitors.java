@@ -43,7 +43,7 @@ public class Visitors {
     static void sometimes(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 6000 == 0 && !player.isSpectator()) {
             ServerLevel level = player.serverLevel();
-            if (level.dimension() == Level.OVERWORLD && level.isDay() && level.canSeeSky(player.blockPosition())
+            if ((level.dimension() == Level.OVERWORLD || Stepovyk.custom(level)) && level.isDay() && level.canSeeSky(player.blockPosition())
                     && level.random.nextInt(5) == 0
                     && level.getEntitiesOfClass(Chumak.class, player.getBoundingBox().inflate(128)).isEmpty()) {
                 chumaks(level, player);

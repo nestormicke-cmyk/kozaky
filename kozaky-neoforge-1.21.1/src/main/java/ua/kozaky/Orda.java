@@ -53,7 +53,7 @@ public class Orda {
         if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 1200 == 0
                 && !player.isCreative() && !player.isSpectator()) {
             ServerLevel level = player.serverLevel();
-            if (level.dimension() == Level.OVERWORLD && level.isNight() && level.canSeeSky(player.blockPosition())
+            if ((level.dimension() == Level.OVERWORLD || Stepovyk.custom(level)) && level.isNight() && level.canSeeSky(player.blockPosition())
                     && level.random.nextInt(20) == 0) raid(level, player);
         }
     }
