@@ -1,1 +1,0 @@
-{"type": "minecraft:crafting_shaped", "pattern": ["WWW", " P ", " O "], "key": {"W": {"item": "minecraft:wheat"}, "P": {"item": "minecraft:potato"}, "O": {"item": "minecraft:bowl"}}, "result": {"id": "kozaky:varenyky", "count": 1}}

@@ -1,1 +1,0 @@
-{"type": "minecraft:crafting_shaped", "pattern": ["BPC", " O "], "key": {"B": {"item": "minecraft:beetroot"}, "P": {"item": "minecraft:porkchop"}, "C": {"item": "minecraft:carrot"}, "O": {"item": "minecraft:bowl"}}, "result": {"id": "kozaky:borshch", "count": 1}}

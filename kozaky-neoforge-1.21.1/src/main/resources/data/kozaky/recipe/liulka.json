@@ -1,1 +1,0 @@
-{"type": "minecraft:crafting_shaped", "pattern": ["  B", "SS "], "key": {"B": {"item": "minecraft:brick"}, "S": {"item": "minecraft:stick"}}, "result": {"id": "kozaky:liulka", "count": 1}}

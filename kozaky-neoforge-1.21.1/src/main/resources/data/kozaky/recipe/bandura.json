@@ -1,1 +1,0 @@
-{"type": "minecraft:crafting_shaped", "pattern": [" TS", "PTT", "PP "], "key": {"T": {"item": "minecraft:string"}, "S": {"item": "minecraft:stick"}, "P": {"item": "minecraft:oak_planks"}}, "result": {"id": "kozaky:bandura", "count": 1}}
