@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "L L",
+  "LRL"
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:leather"
+  },
+  "R": {
+   "item": "minecraft:red_dye"
+  }
+ },
+ "result": {
+  "id": "kozaky:choboty_chervoni",
+  "count": 1
+ }
+}

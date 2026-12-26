@@ -66,17 +66,21 @@ public class Client {
     static void setup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
         top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(Kozaky.LIULKA.get(), PipeRenderer::new);
         // head, x, y, z, roll, pitch, yaw, scale
-        worn(Kozaky.NAMYSTO.get(), false, 0.0F, 0.13F, -0.17F, 0, 0, 0, 0.45F);
-        worn(Kozaky.POIAS.get(), false, 0.0F, 0.66F, -0.02F, 0, 0, 0, 0.6F);
-        worn(Kozaky.TORBA.get(), false, 0.0F, 0.42F, 0.24F, 0, 0, 180, 0.6F);
-        worn(Kozaky.SULIIA.get(), false, -0.3F, 0.76F, 0.0F, 0, 0, 0, 0.45F);
-        worn(Kozaky.SEREZHKA.get(), true, 0.27F, -0.12F, 0.0F, 0, 0, 90, 0.3F);
-        worn(Kozaky.KHREST.get(), false, 0.0F, 0.22F, -0.19F, 0, 0, 0, 0.35F);
-        worn(Kozaky.KYSET.get(), false, 0.16F, 0.76F, -0.18F, 0, 0, 0, 0.35F);
-        worn(Kozaky.POROKHIVNYTSIA.get(), false, -0.16F, 0.72F, -0.19F, 20, 0, 0, 0.4F);
-        worn(Kozaky.SHABLIA.get(), false, 0.31F, 0.82F, 0.08F, 0, 40, 90, 0.75F);
-        worn(Kozaky.MUSHKET.get(), false, 0.0F, 0.34F, 0.21F, 40, 90, 0, 0.75F);
-        worn(Kozaky.BANDURA.get(), false, 0.0F, 0.38F, 0.22F, 30, 0, 0, 0.75F);
+        // head, x, y, z, roll, pitch, yaw, scale (clothes reach 0.19 from the middle of the body)
+        worn(Kozaky.NAMYSTO.get(), false, 0.0F, 0.14F, -0.22F, 0, 0, 0, 0.45F);
+        worn(Kozaky.KHREST.get(), false, 0.0F, 0.3F, -0.23F, 0, 0, 0, 0.35F);
+        worn(Kozaky.POIAS.get(), false, 0.0F, 0.66F, 0.0F, 0, 0, 0, 1.0F);
+        worn(Kozaky.KYSET.get(), false, 0.17F, 0.8F, -0.23F, 0, 0, 0, 0.4F);
+        worn(Kozaky.POROKHIVNYTSIA.get(), false, -0.16F, 0.76F, -0.23F, 20, 0, 0, 0.4F);
+        worn(Kozaky.SULIIA.get(), false, -0.02F, 0.82F, -0.24F, 0, 0, 0, 0.4F);
+        worn(Kozaky.TORBA.get(), false, 0.0F, 0.42F, 0.3F, 0, 0, 180, 0.6F);
+        worn(Kozaky.SEREZHKA.get(), true, 0.32F, -0.1F, 0.0F, 0, 0, 90, 0.3F);
+        worn(Kozaky.BRYL.get(), true, 0.0F, -0.5F, 0.0F, 0, 0, 0, 1.0F);
+        worn(Kozaky.VINOK.get(), true, 0.0F, -0.47F, 0.0F, 0, 0, 0, 1.0F);
+        worn(Kozaky.PERSTEN.get(), false, -0.2F, 0.56F, -0.06F, 0, 0, 90, 0.25F);
+        worn(Kozaky.SHABLIA.get(), false, 0.33F, 0.82F, 0.08F, 0, 40, 90, 0.75F);
+        worn(Kozaky.MUSHKET.get(), false, 0.0F, 0.34F, 0.24F, 40, 90, 0, 0.75F);
+        worn(Kozaky.BANDURA.get(), false, 0.0F, 0.38F, 0.25F, 30, 0, 0, 0.75F);
     }
 
     static void worn(Item item, boolean head, float x, float y, float z, float roll, float pitch, float yaw, float scale) {

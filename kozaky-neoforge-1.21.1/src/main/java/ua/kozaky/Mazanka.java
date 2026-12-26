@@ -1,0 +1,139 @@
+package ua.kozaky;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** A white clay house with a straw roof, a yard and furniture. */
+public class Mazanka extends Feature<NoneFeatureConfiguration> {
+    static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, Kozaky.ID);
+    static {
+        FEATURES.register("mazanka", Mazanka::new);
+    }
+
+    public Mazanka() { super(NoneFeatureConfiguration.CODEC); }
+
+    @Override
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        return build(context.level(), context.origin().below().offset(-4, 0, -3));
+    }
+
+    private static BlockState own(String name) {
+        return BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(Kozaky.ID, name)).defaultBlockState();
+    }
+
+    private static void set(WorldGenLevel level, BlockPos origin, int x, int y, int z, BlockState state) {
+        level.setBlock(origin.offset(x, y, z), state, 2);
+    }
+
+    // origin is the north-west corner of the floor; the door looks north
+    static boolean build(WorldGenLevel level, BlockPos origin) {
+        for (int x = 0; x <= 8; x++) for (int z = 0; z <= 6; z++) {
+            if (!level.getBlockState(origin.offset(x, 0, z)).getFluidState().isEmpty()) return false;
+            for (int y = 1; y <= 3; y++) if (!level.getBlockState(origin.offset(x, y, z)).canBeReplaced()) return false;
+        }
+        for (int x : new int[] {0, 8}) for (int z : new int[] {0, 6}) {
+            if (level.getBlockState(origin.offset(x, -1, z)).canBeReplaced()) return false;
+        }
+        BlockState wall = Blocks.CALCITE.defaultBlockState();
+        for (int x = 0; x <= 8; x++) for (int z = 0; z <= 6; z++) {
+            boolean edge = x == 0 || x == 8 || z == 0 || z == 6;
+            set(level, origin, x, 0, z, (edge ? Blocks.MUD_BRICKS : Blocks.PACKED_MUD).defaultBlockState());
+            for (int y = 1; y <= 3; y++) set(level, origin, x, y, z, edge ? wall : Blocks.AIR.defaultBlockState());
+            set(level, origin, x, 4, z, Blocks.SPRUCE_PLANKS.defaultBlockState());
+        }
+        // straw roof
+        for (int step = 0; step <= 4; step++) {
+            int low = -1 + step, high = 7 - step;
+            for (int x = -1; x <= 9; x++) {
+                set(level, origin, x, 4 + step, low, Blocks.HAY_BLOCK.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+                set(level, origin, x, 4 + step, high, Blocks.HAY_BLOCK.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+            }
+            if (step > 0) for (int z = low + 1; z < high; z++) {
+                set(level, origin, 0, 4 + step, z, wall);
+                set(level, origin, 8, 4 + step, z, wall);
+            }
+        }
+        // windows with blue shutters
+        BlockState pane = Blocks.GLASS_PANE.defaultBlockState()
+                .setValue(BlockStateProperties.EAST, true).setValue(BlockStateProperties.WEST, true);
+        for (int x : new int[] {2, 6}) {
+            set(level, origin, x, 2, 0, pane);
+            set(level, origin, x, 2, 6, pane);
+            for (int side : new int[] {-1, 1}) {
+                set(level, origin, x + side, 2, -1, Blocks.WARPED_TRAPDOOR.defaultBlockState()
+                        .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH).setValue(BlockStateProperties.OPEN, true));
+            }
+        }
+        BlockState door = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);
+        set(level, origin, 4, 1, 0, door.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.LOWER));
+        set(level, origin, 4, 2, 0, door.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
+        // furniture
+        set(level, origin, 7, 1, 5, own("pich"));
+        set(level, origin, 6, 1, 5, own("glechyk"));
+        set(level, origin, 5, 1, 5, own("bochka"));
+        set(level, origin, 2, 1, 4, own("stil"));
+        set(level, origin, 2, 2, 4, own("kahanets").setValue(BlockStateProperties.LIT, true));
+        set(level, origin, 2, 1, 3, own("lava"));
+        set(level, origin, 1, 1, 5, own("skrynia"));
+        if (level.getBlockEntity(origin.offset(1, 1, 5)) instanceof Torba.Store chest) {
+            chest.setItem(4, new ItemStack(Kozaky.DUKAT.get(), 3 + level.getRandom().nextInt(8)));
+            chest.setItem(12, new ItemStack(Kozaky.SALO.get(), 2));
+            chest.setItem(14, new ItemStack(Kozaky.KHREST.get()));
+        }
+        // wattle fence and sunflowers
+        for (int x = -3; x <= 11; x++) for (int z = -4; z <= 9; z++) {
+            if (x != -3 && x != 11 && z != -4 && z != 9 || z == -4 && x >= 3 && x <= 5) continue;
+            BlockPos at = origin.offset(x, 1, z);
+            if (level.getBlockState(at).canBeReplaced() && !level.getBlockState(at.below()).canBeReplaced()) {
+                BlockState fence = own("tyn");
+                if (z == -4 || z == 9) fence = fence.setValue(BlockStateProperties.EAST, x != 11 && !(z == -4 && x == 2))
+                        .setValue(BlockStateProperties.WEST, x != -3 && !(z == -4 && x == 6));
+                else fence = fence.setValue(BlockStateProperties.NORTH, true).setValue(BlockStateProperties.SOUTH, true);
+                level.setBlock(at, fence, 2);
+            }
+        }
+        for (int x : new int[] {0, 8}) {
+            BlockPos at = origin.offset(x, 1, -2);
+            if (level.getBlockState(at).canBeReplaced() && level.getBlockState(at.below()).is(net.minecraft.tags.BlockTags.DIRT)) {
+                BlockState flower = Blocks.SUNFLOWER.defaultBlockState();
+                level.setBlock(at, flower.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.LOWER), 2);
+                level.setBlock(at.above(), flower.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER), 2);
+            }
+        }
+        return true;
+    }
+
+    /** A drawing that turns into a house where it is used. */
+    public static class Plan extends Item {
+        public Plan(Properties props) { super(props); }
+
+        @Override
+        public InteractionResult useOn(UseOnContext context) {
+            if (context.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
+                if (build(level, context.getClickedPos().offset(-4, 0, 3))) {
+                    if (context.getPlayer() != null && !context.getPlayer().getAbilities().instabuild) context.getItemInHand().shrink(1);
+                } else if (context.getPlayer() != null) {
+                    context.getPlayer().displayClientMessage(Component.translatable("kozaky.mazanka.nospace"), true);
+                }
+            }
+            return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+        }
+    }
+}

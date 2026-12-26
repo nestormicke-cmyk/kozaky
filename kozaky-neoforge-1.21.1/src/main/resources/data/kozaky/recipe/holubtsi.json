@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "KWK",
+  " O "
+ ],
+ "key": {
+  "K": {
+   "item": "minecraft:kelp"
+  },
+  "W": {
+   "item": "minecraft:wheat"
+  },
+  "O": {
+   "item": "minecraft:bowl"
+  }
+ },
+ "result": {
+  "id": "kozaky:holubtsi",
+  "count": 1
+ }
+}

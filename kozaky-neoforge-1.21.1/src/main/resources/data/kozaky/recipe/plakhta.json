@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "RBR",
+  "BRB"
+ ],
+ "key": {
+  "R": {
+   "item": "minecraft:red_wool"
+  },
+  "B": {
+   "item": "minecraft:black_wool"
+  }
+ },
+ "result": {
+  "id": "kozaky:plakhta",
+  "count": 1
+ }
+}

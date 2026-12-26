@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "GGG",
+  "G G",
+  "G G"
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:green_wool"
+  }
+ },
+ "result": {
+  "id": "kozaky:sharovary_zeleni",
+  "count": 1
+ }
+}

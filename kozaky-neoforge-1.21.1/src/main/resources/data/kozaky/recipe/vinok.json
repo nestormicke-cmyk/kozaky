@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "PSD"
+ ],
+ "key": {
+  "P": {
+   "item": "minecraft:poppy"
+  },
+  "S": {
+   "item": "minecraft:string"
+  },
+  "D": {
+   "item": "minecraft:dandelion"
+  }
+ },
+ "result": {
+  "id": "kozaky:vinok",
+  "count": 1
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  " W ",
+  "WRW"
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:wheat"
+  },
+  "R": {
+   "item": "minecraft:red_dye"
+  }
+ },
+ "result": {
+  "id": "kozaky:bryl",
+  "count": 1
+ }
+}

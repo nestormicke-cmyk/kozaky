@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "G G",
+  "GIG",
+  "GGG"
+ ],
+ "key": {
+  "G": {
+   "item": "minecraft:green_wool"
+  },
+  "I": {
+   "item": "minecraft:gold_ingot"
+  }
+ },
+ "result": {
+  "id": "kozaky:zhupan_zelenyi",
+  "count": 1
+ }
+}

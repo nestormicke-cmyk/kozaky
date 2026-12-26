@@ -66,6 +66,7 @@ public class Kozaky {
     static {
         brew("glechyk", SoundType.DECORATED_POT, Block.box(3, 0, 3, 13, 14, 13), () -> Items.MILK_BUCKET, "ryazhanka");
         brew("bochka", SoundType.WOOD, Block.box(1, 0, 1, 15, 16, 15), () -> Items.BREAD, "kvas");
+        brew("pich", SoundType.STONE, Block.box(0, 0, 0, 16, 16, 16), () -> Items.WHEAT, "palianytsia");
         brew("kazan", SoundType.METAL, Block.box(2, 0, 2, 14, 11, 14), () -> Items.PORKCHOP, "kulish");
         var lava = BLOCKS.register("lava", () -> new Bench(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
         ITEMS.registerSimpleBlockItem("lava", lava);
@@ -94,7 +95,7 @@ public class Kozaky {
     static {
         var lamp = BLOCKS.register("kahanets", () -> new Kahanets(BlockBehaviour.Properties.of().strength(0.4F)
                 .sound(SoundType.DECORATED_POT).noOcclusion().lightLevel(state ->
-                        state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT) ? 13 : 0)));
+                        state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT) ? 15 : 0)));
         ITEMS.registerSimpleBlockItem("kahanets", lamp);
     }
 
@@ -131,9 +132,34 @@ public class Kozaky {
 
     static final DeferredItem<Item> NAMYSTO = ITEMS.registerSimpleItem("namysto", new Item.Properties().stacksTo(1));
     static final DeferredItem<Item> POIAS = ITEMS.registerSimpleItem("poias", new Item.Properties().stacksTo(1));
-    static final DeferredItem<Item> TORBA = ITEMS.registerSimpleItem("torba", new Item.Properties().stacksTo(1));
+    static final DeferredItem<Item> TORBA = ITEMS.register("torba", () -> new ItemNameBlockItem(Torba.BAG.get(), new Item.Properties().stacksTo(1)
+            .component(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.EMPTY)));
     static final DeferredItem<Item> SULIIA = ITEMS.registerSimpleItem("suliia", new Item.Properties().stacksTo(1));
     static final DeferredItem<Item> PIDKOVA = ITEMS.register("pidkova", () -> new Pidkova(new Item.Properties().stacksTo(16)));
+
+    static final DeferredItem<Item> HOLUBTSI = dish("holubtsi", 9);
+    static final DeferredItem<Item> PAMPUSHKY = dish("pampushky", 7);
+    static final DeferredItem<Item> BRYL = ITEMS.registerSimpleItem("bryl", new Item.Properties().stacksTo(1));
+    static final DeferredItem<Item> VINOK = ITEMS.registerSimpleItem("vinok", new Item.Properties().stacksTo(1));
+
+    static {
+        ITEMS.register("skrynia", () -> new ItemNameBlockItem(Torba.CHEST.get(), new Item.Properties()
+                .component(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.EMPTY)));
+        var table = Food.BLOCKS.registerSimpleBlock("stil", BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD));
+        ITEMS.registerSimpleBlockItem("stil", table);
+    }
+
+    static final DeferredItem<Item> PALIANYTSIA = dish("palianytsia", 8);
+    static final DeferredItem<Item> KOSA = weapon("kosa", 4, -2.9F);
+    static final DeferredItem<Item> KELEP = weapon("kelep", 5, -3.0F);
+    static final DeferredItem<Item> NAHAIKA = ITEMS.register("nahaika", () -> new Nahaika(new Item.Properties().stacksTo(1)));
+
+    static {
+        ITEMS.register("plan", () -> new Mazanka.Plan(new Item.Properties().stacksTo(16)));
+        var fence = Food.BLOCKS.register("tyn", () -> new net.minecraft.world.level.block.FenceBlock(
+                BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD)));
+        ITEMS.registerSimpleBlockItem("tyn", fence);
+    }
 
     static DeferredItem<Item> dish(String name, int nutrition) {
         var block = Food.register(name, nutrition, 0.7F);
@@ -176,7 +202,10 @@ public class Kozaky {
                 .build());
         MATERIALS.register(bus);
         BLOCKS.register(bus);
+        Odiah.register();
+        Mazanka.FEATURES.register(bus);
         Food.BLOCKS.register(bus);
+        Torba.ENTITIES.register(bus);
         Sounds.ALL.register(bus);
         Chumak.TYPE.getId();
         VizCart.TYPE.getId();

@@ -31,6 +31,15 @@ public class Kahanets extends Block {
     }
 
     @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        if (!state.getValue(BlockStateProperties.LIT)) return;
+        double x = pos.getX() + 0.5, y = pos.getY() + 0.58, z = pos.getZ() + 0.5;
+        level.addParticle(net.minecraft.core.particles.ParticleTypes.SMALL_FLAME, x, y, z, 0, 0, 0);
+        if (random.nextInt(3) == 0) level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, x, y + 0.15, z, 0, 0.01, 0);
+        if (random.nextInt(12) == 0) level.playLocalSound(x, y, z, SoundEvents.CANDLE_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
             level.setBlockAndUpdate(pos, state.cycle(BlockStateProperties.LIT));

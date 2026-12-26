@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "B B",
+  "BRB"
+ ],
+ "key": {
+  "B": {
+   "item": "minecraft:black_wool"
+  },
+  "R": {
+   "item": "minecraft:red_dye"
+  }
+ },
+ "result": {
+  "id": "kozaky:korsetka",
+  "count": 1
+ }
+}

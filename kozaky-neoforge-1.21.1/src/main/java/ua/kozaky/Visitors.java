@@ -55,6 +55,13 @@ public class Visitors {
     static void commands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("kozaky").requires(source -> source.hasPermission(2))
                 .then(Commands.literal("chumaky").executes(Visitors::callChumaks))
+                .then(Commands.literal("mazanka").executes(context -> {
+                    ServerPlayer player = context.getSource().getPlayerOrException();
+                    if (!Mazanka.build(player.serverLevel(), player.blockPosition().offset(-4, -1, 5))) {
+                        player.displayClientMessage(Component.translatable("kozaky.mazanka.nospace"), false);
+                    }
+                    return 1;
+                }))
                 .then(Commands.literal("orda").executes(Visitors::callOrda)));
     }
 

@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "PCP",
+  "CHC",
+  "PCP"
+ ],
+ "key": {
+  "P": {
+   "item": "minecraft:paper"
+  },
+  "C": {
+   "item": "minecraft:clay"
+  },
+  "H": {
+   "item": "minecraft:hay_block"
+  }
+ },
+ "result": {
+  "id": "kozaky:plan",
+  "count": 1
+ }
+}

@@ -27,7 +27,7 @@ public record WornRenderer(boolean head, float x, float y, float z, float roll, 
         // not twice when the same thing is already in the hand
         if (entity.getMainHandItem() == stack) return;
         pose.pushPose();
-        (head ? model.head : model.body).translateAndRotate(pose);
+        (stack.is(Kozaky.PERSTEN.get()) ? model.rightArm : head ? model.head : model.body).translateAndRotate(pose);
         pose.translate(x, y, z);
         pose.mulPose(Axis.ZP.rotationDegrees(180));
         pose.mulPose(Axis.ZP.rotationDegrees(roll));
