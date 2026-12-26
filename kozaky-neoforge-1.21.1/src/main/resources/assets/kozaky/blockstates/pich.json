@@ -1,1 +1,1 @@
-{"variants": {"": {"model": "kozaky:block/pich"}}}
+{"variants": {"facing=north": {"model": "kozaky:block/pich", "y": 0}, "facing=east": {"model": "kozaky:block/pich", "y": 90}, "facing=south": {"model": "kozaky:block/pich", "y": 180}, "facing=west": {"model": "kozaky:block/pich", "y": 270}}}

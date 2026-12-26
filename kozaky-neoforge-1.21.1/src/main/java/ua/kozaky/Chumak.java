@@ -66,61 +66,75 @@ public class Chumak extends WanderingTrader {
         return super.mobInteract(player, hand);
     }
 
+    private record Good(int price, java.util.function.Supplier<ItemStack> stack) {}
+
+    private static java.util.List<Good> goods() {
+        return java.util.List.of(
+            new Good(2, () -> new ItemStack(Kozaky.SIL.get(), 4)),
+            new Good(2, () -> new ItemStack(Kozaky.TARANYA.get(), 3)),
+            new Good(2, () -> new ItemStack(Kozaky.SALO.get(), 3)),
+            new Good(3, () -> new ItemStack(Kozaky.KVAS.get())),
+            new Good(3, () -> new ItemStack(Kozaky.VARENYKY.get())),
+            new Good(2, () -> new ItemStack(Kozaky.KULI.get(), 8)),
+            new Good(4, () -> new ItemStack(Kozaky.LIULKA.get())),
+            new Good(5, () -> new ItemStack(Kozaky.PIDKOVA.get())),
+            new Good(5, () -> new ItemStack(Kozaky.SULIIA.get())),
+            new Good(6, () -> new ItemStack(Kozaky.SEREZHKA.get())),
+            new Good(8, () -> new ItemStack(Kozaky.NAMYSTO.get())),
+            new Good(8, () -> new ItemStack(Kozaky.POIAS.get())),
+            new Good(8, () -> new ItemStack(Kozaky.TORBA.get())),
+            new Good(8, () -> new ItemStack(Kozaky.ARKAN.get())),
+            new Good(10, () -> new ItemStack(Kozaky.SHAPKA.get())),
+            new Good(16, () -> new ItemStack(Kozaky.ZHUPAN.get())),
+            new Good(20, () -> new ItemStack(Kozaky.BANDURA.get())),
+            new Good(20, () -> new ItemStack(Kozaky.HRAMOTA.get())),
+            new Good(30, () -> new ItemStack(Kozaky.PISTOL.get())),
+            new Good(8, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "vyshyvanka")))),
+            new Good(24, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "kontush")))),
+            new Good(18, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "kozhukh")))),
+            new Good(8, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "sharovary_syni")))),
+            new Good(8, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "sharovary_chorni")))),
+            new Good(7, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "choboty_chervoni")))),
+            new Good(3, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "bryl")))),
+            new Good(3, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "vinok")))),
+            new Good(3, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "pampushky")))),
+            new Good(10, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "svytka")))),
+            new Good(18, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "zhupan_zelenyi")))),
+            new Good(10, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "korsetka")))),
+            new Good(8, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "plakhta")))),
+            new Good(8, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "sharovary_zeleni")))),
+            new Good(2, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "postoly")))),
+            new Good(7, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "shapka_sira")))),
+            new Good(7, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "shapka_bila")))),
+            new Good(6, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "nahaika")))),
+            new Good(14, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "kosa")))),
+            new Good(20, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "kelep")))),
+            new Good(40, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "plan")))));
+    }
+
     @Override
     protected void updateTrades() {
-        sell(2, new ItemStack(Kozaky.SIL.get(), 4));
-        sell(2, new ItemStack(Kozaky.TARANYA.get(), 3));
-        sell(2, new ItemStack(Kozaky.SALO.get(), 3));
-        sell(3, new ItemStack(Kozaky.KVAS.get()));
-        sell(3, new ItemStack(Kozaky.VARENYKY.get()));
-        sell(2, new ItemStack(Kozaky.KULI.get(), 8));
-        sell(4, new ItemStack(Kozaky.LIULKA.get()));
-        sell(5, new ItemStack(Kozaky.PIDKOVA.get()));
-        sell(5, new ItemStack(Kozaky.SULIIA.get()));
-        sell(6, new ItemStack(Kozaky.SEREZHKA.get()));
-        sell(8, new ItemStack(Kozaky.NAMYSTO.get()));
-        sell(8, new ItemStack(Kozaky.POIAS.get()));
-        sell(8, new ItemStack(Kozaky.TORBA.get()));
-        sell(8, new ItemStack(Kozaky.ARKAN.get()));
-        sell(10, new ItemStack(Kozaky.SHAPKA.get()));
-        sell(16, new ItemStack(Kozaky.ZHUPAN.get()));
-        sell(20, new ItemStack(Kozaky.BANDURA.get()));
-        sell(20, new ItemStack(Kozaky.HRAMOTA.get()));
-        sell(30, new ItemStack(Kozaky.PISTOL.get()));
-        sell(8, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "vyshyvanka"))));
-        sell(24, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "kontush"))));
-        sell(18, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "kozhukh"))));
-        sell(8, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "sharovary_syni"))));
-        sell(8, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "sharovary_chorni"))));
-        sell(7, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "choboty_chervoni"))));
-        sell(3, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "bryl"))));
-        sell(3, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "vinok"))));
-        sell(3, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "pampushky"))));
-        sell(10, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "svytka"))));
-        sell(18, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "zhupan_zelenyi"))));
-        sell(10, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "korsetka"))));
-        sell(8, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "plakhta"))));
-        sell(8, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "sharovary_zeleni"))));
-        sell(2, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "postoly"))));
-        sell(7, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "shapka_sira"))));
-        sell(7, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "shapka_bila"))));
-        sell(6, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "nahaika"))));
-        sell(14, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "kosa"))));
-        sell(20, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "kelep"))));
-        sell(40, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "plan"))));
-        buy(Items.WHEAT, 16);
-        buy(Items.LEATHER, 6);
-        buy(Items.IRON_INGOT, 4);
-        buy(Items.BREAD, 6);
-        buy(Items.PORKCHOP, 8);
-    }
-
-    private void sell(int price, ItemStack goods) {
-        getOffers().add(new MerchantOffer(new ItemCost(Kozaky.DUKAT.get(), price), goods, 16, 1, 0.0F));
-    }
-
-    private void buy(Item item, int count) {
-        getOffers().add(new MerchantOffer(new ItemCost(item, count), new ItemStack(Kozaky.DUKAT.get()), 16, 1, 0.0F));
+        // villagers live at home and sell only what a farm makes
+        boolean villager = getPersistentData().contains("kozaky_home");
+        var pool = new java.util.ArrayList<Good>(villager ? java.util.List.of(
+                new Good(2, () -> new ItemStack(Kozaky.SALO.get(), 2)), new Good(2, () -> new ItemStack(Kozaky.KVAS.get())),
+                new Good(3, () -> new ItemStack(Kozaky.VARENYKY.get())), new Good(2, () -> new ItemStack(Kozaky.PAMPUSHKY.get(), 2)),
+                new Good(1, () -> new ItemStack(Items.BREAD, 3)), new Good(1, () -> new ItemStack(Items.EGG, 6)),
+                new Good(3, () -> new ItemStack(Items.HONEY_BOTTLE, 2)), new Good(6, () -> new ItemStack(Items.LEAD))) : goods());
+        int offers = villager ? 1 + random.nextInt(3) : 4 + random.nextInt(4);
+        for (int i = 0; i < offers && !pool.isEmpty(); i++) {
+            Good good = pool.remove(random.nextInt(pool.size()));
+            int price = Math.max(1, Math.round(good.price() * (0.7F + random.nextFloat() * 0.7F)));
+            getOffers().add(new MerchantOffer(new ItemCost(Kozaky.DUKAT.get(), price), good.stack().get(),
+                    1 + random.nextInt(villager ? 3 : 5), 1, 0.0F));
+        }
+        var wanted = new java.util.ArrayList<ItemCost>(java.util.List.of(new ItemCost(Items.WHEAT, 16), new ItemCost(Items.LEATHER, 6),
+                new ItemCost(Items.IRON_INGOT, 4), new ItemCost(Items.BREAD, 6), new ItemCost(Items.PORKCHOP, 8),
+                new ItemCost(Items.WHITE_WOOL, 10), new ItemCost(Items.COAL, 12)));
+        for (int i = 1 + random.nextInt(2); i > 0; i--) {
+            getOffers().add(new MerchantOffer(wanted.remove(random.nextInt(wanted.size())),
+                    new ItemStack(Kozaky.DUKAT.get()), 2 + random.nextInt(4), 1, 0.0F));
+        }
     }
 
     @Override

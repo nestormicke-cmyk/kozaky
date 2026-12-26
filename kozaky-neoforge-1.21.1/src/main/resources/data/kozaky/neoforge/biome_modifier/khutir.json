@@ -1,6 +1,1 @@
-{
- "type": "neoforge:add_features",
- "biomes": "#c:is_plains",
- "features": "kozaky:khutir",
- "step": "surface_structures"
-}
+{"type": "neoforge:none"}

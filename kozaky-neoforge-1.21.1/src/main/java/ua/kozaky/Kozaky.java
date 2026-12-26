@@ -66,7 +66,10 @@ public class Kozaky {
     static {
         brew("glechyk", SoundType.DECORATED_POT, Block.box(3, 0, 3, 13, 14, 13), () -> Items.MILK_BUCKET, "ryazhanka");
         brew("bochka", SoundType.WOOD, Block.box(1, 0, 1, 15, 16, 15), () -> Items.BREAD, "kvas");
-        brew("pich", SoundType.STONE, Block.box(0, 0, 0, 30, 24, 16), () -> BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(ID, "boroshno")), "palianytsia");
+        var oven = BLOCKS.register("pich", () -> new Pich(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.STONE).noOcclusion(),
+                () -> BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(ID, "boroshno")),
+                () -> BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(ID, "palianytsia"))));
+        ITEMS.registerSimpleBlockItem("pich", oven);
         brew("zhorna", SoundType.STONE, Block.box(1, 0, 1, 15, 11, 15), () -> Items.WHEAT, "boroshno");
         brew("kazan", SoundType.METAL, Block.box(2, 0, 2, 14, 11, 14), () -> Items.PORKCHOP, "kulish");
         var lava = BLOCKS.register("lava", () -> new Bench(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
@@ -146,7 +149,7 @@ public class Kozaky {
     static {
         ITEMS.register("skrynia", () -> new ItemNameBlockItem(Torba.CHEST.get(), new Item.Properties()
                 .component(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.EMPTY)));
-        var table = Food.BLOCKS.registerSimpleBlock("stil", BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD));
+        var table = Food.BLOCKS.registerSimpleBlock("stil", BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion());
         ITEMS.registerSimpleBlockItem("stil", table);
     }
 

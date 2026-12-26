@@ -40,7 +40,7 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
 
     static boolean build(String kind, WorldGenLevel level, BlockPos o) {
         return switch (kind) {
-            case "khutir" -> khutir(level, o);
+            case "khutir" -> Khata.khutir(level, o);
             case "sich" -> sich(level, o);
             case "stan" -> stan(level, o);
             default -> mlyn(level, o);
@@ -214,17 +214,15 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
         int[][] tents = {{-8, -7}, {8, -7}, {-8, 7}, {8, 7}};
         for (int i = 0; i < 4; i++) {
             int cx = tents[i][0], cz = tents[i][1];
-            for (int layer = 0; layer <= 3; layer++) {
-                int s = 3 - layer;
-                for (int dx = -s; dx <= s; dx++) for (int dz = -s; dz <= s; dz++) {
-                    if (Math.abs(dx) + Math.abs(dz) > s + s / 2 + 0) continue;
-                    boolean shell = layer == 3 || Math.abs(dx) + Math.abs(dz) >= s + s / 2;
-                    boolean door = dx == (cx < 0 ? s : -s) && dz == 0 && layer < 2;
-                    if ((shell || Math.abs(dx) == s || Math.abs(dz) == s) && !door) {
-                        set(level, o, cx + dx, 1 + layer, cz + dz, colors[i]);
-                    }
-                }
+            double[] radius = {3.4, 3.1, 2.4, 1.6, 0.8, 0};
+            for (int layer = 0; layer < 5; layer++) for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+                double d = Math.sqrt(dx * dx + dz * dz);
+                if (d > radius[layer] || d <= Math.min(radius[layer] - 1.1, radius[layer + 1] - 0.3)) continue;
+                boolean door = layer < 2 && dz == 0 && (cx < 0 ? dx > 1 : dx < -1);
+                if (!door) set(level, o, cx + dx, 1 + layer, cz + dz, layer == 2 ? colors[(i + 1) % 4] : colors[i]);
             }
+            set(level, o, cx, 6, cz, Blocks.SPRUCE_FENCE);
+            set(level, o, cx, 1, cz + (cz < 0 ? -1 : 1), Blocks.BROWN_CARPET);
         }
         set(level, o, 0, 1, 0, Blocks.CAMPFIRE);
         set(level, o, 3, 1, 0, own("kazan"));
@@ -269,9 +267,20 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
                 }
             }
         }
-        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
-            set(level, o, x, 11, z, Blocks.HAY_BLOCK);
-            if (Math.abs(x) <= 1 && Math.abs(z) <= 1) set(level, o, x, 12, z, Blocks.HAY_BLOCK);
+        for (int k = 0; k <= 2; k++) {
+            int r = 3 - k;
+            for (int i = -r; i <= r; i++) {
+                set(level, o, i, 11 + k, -r, Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+                set(level, o, i, 11 + k, r, Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+                if (Math.abs(i) < r) {
+                    set(level, o, -r, 11 + k, i, Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+                    set(level, o, r, 11 + k, i, Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+                }
+            }
+        }
+        set(level, o, 0, 14, 0, Blocks.DARK_OAK_SLAB);
+        for (int y = 1; y <= 2; y++) for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
+            if (Math.abs(x) == 3 || Math.abs(z) == 3) set(level, o, x, y, z, Blocks.COBBLESTONE);
         }
         for (int y = 1; y <= 2; y++) set(level, o, 0, y, -3, Blocks.AIR);
         // four sails
