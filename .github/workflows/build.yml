@@ -6,9 +6,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with:
+          distribution: temurin
+          java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: 8.10.2 }
+        with:
+          gradle-version: 8.10.2
       - run: gradle build
+        working-directory: kozaky-neoforge-1.21.1
       - uses: actions/upload-artifact@v4
-        with: { name: kozaky-mod, path: build/libs/*.jar }
+        with:
+          name: kozaky-mod
+          path: kozaky-neoforge-1.21.1/build/libs/*.jar
