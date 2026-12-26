@@ -71,6 +71,12 @@ public class Kozaky {
         ITEMS.registerSimpleBlockItem(name, block);
     }
 
+    static final DeferredItem<Item> SEREZHKA = ITEMS.registerSimpleItem("serezhka", new Item.Properties().stacksTo(1));
+    static final DeferredItem<Item> PERSTEN = ITEMS.registerSimpleItem("persten", new Item.Properties().stacksTo(1));
+    static final DeferredItem<Item> KHREST = ITEMS.registerSimpleItem("khrest", new Item.Properties().stacksTo(1));
+    static final DeferredItem<Item> KYSET = ITEMS.registerSimpleItem("kyset", new Item.Properties().stacksTo(1));
+    static final DeferredItem<Item> POROKHIVNYTSIA = ITEMS.registerSimpleItem("porokhivnytsia", new Item.Properties().stacksTo(1));
+
     static DeferredItem<Item> dish(String name, int nutrition) {
         return ITEMS.registerSimpleItem(name, new Item.Properties().stacksTo(16).food(new FoodProperties.Builder()
                 .nutrition(nutrition).saturationModifier(0.7F).usingConvertsTo(Items.BOWL).build()));

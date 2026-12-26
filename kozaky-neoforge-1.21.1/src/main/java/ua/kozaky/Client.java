@@ -65,6 +65,19 @@ public class Client {
     @SubscribeEvent
     static void setup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
         top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(Kozaky.LIULKA.get(), PipeRenderer::new);
+        // head, x, y, z, roll, pitch, yaw, scale
+        worn(Kozaky.SEREZHKA.get(), true, 0.27F, -0.12F, 0.0F, 0, 0, 90, 0.3F);
+        worn(Kozaky.KHREST.get(), false, 0.0F, 0.22F, -0.19F, 0, 0, 0, 0.35F);
+        worn(Kozaky.KYSET.get(), false, 0.16F, 0.76F, -0.18F, 0, 0, 0, 0.35F);
+        worn(Kozaky.POROKHIVNYTSIA.get(), false, -0.16F, 0.72F, -0.19F, 20, 0, 0, 0.4F);
+        worn(Kozaky.SHABLIA.get(), false, 0.31F, 0.82F, 0.08F, 0, 40, 90, 0.75F);
+        worn(Kozaky.MUSHKET.get(), false, 0.0F, 0.34F, 0.21F, 40, 90, 0, 0.75F);
+        worn(Kozaky.BANDURA.get(), false, 0.0F, 0.38F, 0.22F, 30, 0, 0, 0.75F);
+    }
+
+    static void worn(Item item, boolean head, float x, float y, float z, float roll, float pitch, float yaw, float scale) {
+        top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(item,
+                () -> new WornRenderer(head, x, y, z, roll, pitch, yaw, scale));
     }
 
     static class GunRenderer extends GeoItemRenderer<GeoPistol> {
@@ -107,7 +120,7 @@ public class Client {
                     reload = Mth.clamp(Math.min((t - 0.08F) * 7, (1 - t) * 7), 0, 1);
                 }
                 pose.translate(side * Mth.lerp(a, 0.55F, 0.0F) - side * reload * 0.2F,
-                        Mth.lerp(a, -0.6F, -0.34F) - equip * 0.6F - reload * 0.2F,
+                        Mth.lerp(a, -0.6F, name.equals("pistol") ? -0.2595F : -0.2905F) - equip * 0.6F - reload * 0.2F,
                         Mth.lerp(a, -0.75F, -0.65F) + kick * 0.25F + reload * (35 - tilt) * 0.015F);
                 pose.mulPose(Axis.XP.rotationDegrees(kick * 18 + reload * tilt));
                 pose.mulPose(Axis.ZP.rotationDegrees(side * reload * 25));

@@ -27,9 +27,9 @@ public class PipeRenderer implements ICurioRenderer {
         if (entity.isUsingItem() && entity.getUseItem().getItem() == stack.getItem()) return;
         pose.pushPose();
         model.head.translateAndRotate(pose);
-        pose.translate(0.06F, -0.09F, -0.26F);
+        pose.translate(0.09F, -0.09F, -0.26F);
         pose.mulPose(Axis.ZP.rotationDegrees(180));
-        pose.mulPose(Axis.YP.rotationDegrees(78));
+        pose.mulPose(Axis.YP.rotationDegrees(128));
         pose.scale(0.55F, 0.55F, 0.55F);
         pose.translate(7.2F / 16F, 1.2F / 16F, 0);
         Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.NONE, light,
