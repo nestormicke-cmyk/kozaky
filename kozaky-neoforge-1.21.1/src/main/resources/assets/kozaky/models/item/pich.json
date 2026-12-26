@@ -1,1 +1,1 @@
-{"parent": "kozaky:block/pich"}
+{"parent": "kozaky:block/pich", "display": {"gui": {"rotation": [30, 225, 0], "translation": [2, -2, 0], "scale": [0.34, 0.34, 0.34]}}}

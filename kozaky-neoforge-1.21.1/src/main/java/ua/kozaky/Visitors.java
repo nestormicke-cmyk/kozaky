@@ -57,7 +57,7 @@ public class Visitors {
                 .then(Commands.literal("chumaky").executes(Visitors::callChumaks))
                 .then(Commands.literal("mazanka").executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
-                    if (!Mazanka.build(player.serverLevel(), player.blockPosition().offset(-4, -1, 5))) {
+                    if (!Mazanka.build(player.serverLevel(), player.blockPosition().offset(-5, -1, 7))) {
                         player.displayClientMessage(Component.translatable("kozaky.mazanka.nospace"), false);
                     }
                     return 1;

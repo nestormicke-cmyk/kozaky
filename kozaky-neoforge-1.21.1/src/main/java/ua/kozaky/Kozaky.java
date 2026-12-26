@@ -66,7 +66,7 @@ public class Kozaky {
     static {
         brew("glechyk", SoundType.DECORATED_POT, Block.box(3, 0, 3, 13, 14, 13), () -> Items.MILK_BUCKET, "ryazhanka");
         brew("bochka", SoundType.WOOD, Block.box(1, 0, 1, 15, 16, 15), () -> Items.BREAD, "kvas");
-        brew("pich", SoundType.STONE, Block.box(0, 0, 0, 16, 16, 16), () -> Items.WHEAT, "palianytsia");
+        brew("pich", SoundType.STONE, Block.box(0, 0, 0, 30, 24, 16), () -> Items.WHEAT, "palianytsia");
         brew("kazan", SoundType.METAL, Block.box(2, 0, 2, 14, 11, 14), () -> Items.PORKCHOP, "kulish");
         var lava = BLOCKS.register("lava", () -> new Bench(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
         ITEMS.registerSimpleBlockItem("lava", lava);
