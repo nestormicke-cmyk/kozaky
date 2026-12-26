@@ -1,0 +1,6 @@
+{
+ "type": "neoforge:add_features",
+ "biomes": "#c:is_plains",
+ "features": "kozaky:sich",
+ "step": "surface_structures"
+}

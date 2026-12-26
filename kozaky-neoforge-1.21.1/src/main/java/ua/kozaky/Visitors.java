@@ -53,6 +53,17 @@ public class Visitors {
 
     @SubscribeEvent
     static void commands(RegisterCommandsEvent event) {
+        for (String name : Sporudy.NAMES) {
+            event.getDispatcher().register(Commands.literal("kozaky").requires(source -> source.hasPermission(2))
+                    .then(Commands.literal(name).executes(context -> {
+                        ServerPlayer player = context.getSource().getPlayerOrException();
+                        BlockPos at = player.blockPosition().offset(0, -1, 20);
+                        if (!Sporudy.build(name, player.serverLevel(), at)) {
+                            player.displayClientMessage(Component.translatable("kozaky.mazanka.nospace"), false);
+                        }
+                        return 1;
+                    })));
+        }
         event.getDispatcher().register(Commands.literal("kozaky").requires(source -> source.hasPermission(2))
                 .then(Commands.literal("chumaky").executes(Visitors::callChumaks))
                 .then(Commands.literal("mazanka").executes(context -> {

@@ -66,7 +66,8 @@ public class Kozaky {
     static {
         brew("glechyk", SoundType.DECORATED_POT, Block.box(3, 0, 3, 13, 14, 13), () -> Items.MILK_BUCKET, "ryazhanka");
         brew("bochka", SoundType.WOOD, Block.box(1, 0, 1, 15, 16, 15), () -> Items.BREAD, "kvas");
-        brew("pich", SoundType.STONE, Block.box(0, 0, 0, 30, 24, 16), () -> Items.WHEAT, "palianytsia");
+        brew("pich", SoundType.STONE, Block.box(0, 0, 0, 30, 24, 16), () -> BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(ID, "boroshno")), "palianytsia");
+        brew("zhorna", SoundType.STONE, Block.box(1, 0, 1, 15, 11, 15), () -> Items.WHEAT, "boroshno");
         brew("kazan", SoundType.METAL, Block.box(2, 0, 2, 14, 11, 14), () -> Items.PORKCHOP, "kulish");
         var lava = BLOCKS.register("lava", () -> new Bench(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
         ITEMS.registerSimpleBlockItem("lava", lava);
@@ -161,6 +162,8 @@ public class Kozaky {
         ITEMS.registerSimpleBlockItem("tyn", fence);
     }
 
+    static final DeferredItem<Item> BOROSHNO = ITEMS.registerSimpleItem("boroshno", new Item.Properties());
+
     static DeferredItem<Item> dish(String name, int nutrition) {
         var block = Food.register(name, nutrition, 0.7F);
         return ITEMS.register(name, () -> new ItemNameBlockItem(block.get(), new Item.Properties().stacksTo(16)
@@ -203,6 +206,7 @@ public class Kozaky {
         MATERIALS.register(bus);
         BLOCKS.register(bus);
         Odiah.register();
+        Sporudy.load();
         Mazanka.FEATURES.register(bus);
         Food.BLOCKS.register(bus);
         Torba.ENTITIES.register(bus);

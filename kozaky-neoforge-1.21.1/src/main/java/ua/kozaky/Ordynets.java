@@ -37,7 +37,8 @@ public class Ordynets extends Monster implements RangedAttackMob {
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Chumak.class, true));
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Chumak.class, 10, true, false,
+                e -> !e.getTags().contains("kozaky_captive")));
     }
 
     @Override

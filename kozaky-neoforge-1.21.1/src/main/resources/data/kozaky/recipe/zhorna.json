@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  " S ",
+  "CCC",
+  "PPP"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:stick"
+  },
+  "C": {
+   "item": "minecraft:smooth_stone"
+  },
+  "P": {
+   "item": "minecraft:oak_planks"
+  }
+ },
+ "result": {
+  "id": "kozaky:zhorna",
+  "count": 1
+ }
+}

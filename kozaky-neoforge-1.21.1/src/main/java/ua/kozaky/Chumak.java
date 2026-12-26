@@ -30,6 +30,8 @@ public class Chumak extends WanderingTrader {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(2, new OpenDoorGoal(this, true));
+        if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation ground) ground.setCanOpenDoors(true);
         goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
         goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 0.7, true));
@@ -43,6 +45,20 @@ public class Chumak extends WanderingTrader {
 
     @Override
     public net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+        if (getTags().contains("kozaky_captive") && isAlive()) {
+            if (!level().isClientSide && hand == net.minecraft.world.InteractionHand.MAIN_HAND) {
+                if (!level().getEntitiesOfClass(Ordynets.class, getBoundingBox().inflate(20)).isEmpty()) {
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("kozaky.captive.guards"), true);
+                } else {
+                    removeTag("kozaky_captive");
+                    setCustomName(net.minecraft.network.chat.Component.translatable("kozaky.freed"));
+                    ItemStack reward = new ItemStack(Kozaky.DUKAT.get(), 8);
+                    if (!player.getInventory().add(reward)) player.drop(reward, false);
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("kozaky.captive.thanks"), false);
+                }
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (player.isShiftKeyDown() && isAlive()) {
             if (!level().isClientSide && hand == net.minecraft.world.InteractionHand.MAIN_HAND) Quests.talk(player);
             return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
@@ -124,7 +140,11 @@ public class Chumak extends WanderingTrader {
                 unpack(data, camp);
             }
         }
-        if (age > 20000 && !isTrading()) discard();
+        if (data.contains("kozaky_camp") && age > 20000 && !isTrading()) discard();
+        // villagers go home for the night
+        if (data.contains("kozaky_home") && age % 100 == 1) {
+            restrictTo(BlockPos.of(data.getLong("kozaky_home")), level().isNight() ? 2 : 9);
+        }
     }
 
     private void unpack(net.minecraft.nbt.CompoundTag data, BlockPos camp) {

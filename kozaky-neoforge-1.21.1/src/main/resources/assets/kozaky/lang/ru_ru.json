@@ -109,6 +109,17 @@
  "item.kozaky.plan": "Креслення мазанки",
  "block.kozaky.pich": "Піч",
  "block.kozaky.tyn": "Тин",
- "kozaky.brew.need.pich": "Порожньо. Потрібна пшениця",
- "kozaky.mazanka.nospace": "Тут не вистачає рівного вільного місця"
+ "kozaky.brew.need.pich": "Порожньо. Потрібне борошно з жорен",
+ "kozaky.mazanka.nospace": "Тут не вистачає рівного вільного місця",
+ "block.kozaky.zhorna": "Жорна",
+ "item.kozaky.boroshno": "Борошно",
+ "kozaky.selianyn": "Селянин",
+ "kozaky.otaman": "Кошовий отаман",
+ "kozaky.kozak": "Козак",
+ "kozaky.melnyk": "Мельник",
+ "kozaky.branets": "Бранець",
+ "kozaky.freed": "Визволений козак",
+ "kozaky.captive.guards": "Спершу здолайте варту!",
+ "kozaky.captive.thanks": "«Дякую, брате! Ось усе, що маю» (8 дукатів)",
+ "kozaky.brew.need.zhorna": "Порожньо. Потрібна пшениця"
 }
