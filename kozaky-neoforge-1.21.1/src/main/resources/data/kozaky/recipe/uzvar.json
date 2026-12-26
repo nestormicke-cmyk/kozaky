@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "pattern": ["ABS", " O "], "key": {"A": {"item": "minecraft:apple"}, "B": {"item": "minecraft:sweet_berries"}, "S": {"item": "minecraft:sugar"}, "O": {"item": "minecraft:bowl"}}, "result": {"id": "kozaky:uzvar", "count": 1}}

@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "RSR",
+  "RGR",
+  " R "
+ ],
+ "key": {
+  "R": {
+   "item": "minecraft:red_dye"
+  },
+  "S": {
+   "item": "minecraft:string"
+  },
+  "G": {
+   "item": "minecraft:gold_ingot"
+  }
+ },
+ "result": {
+  "id": "kozaky:namysto",
+  "count": 1
+ }
+}

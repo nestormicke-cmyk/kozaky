@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "CS"
+ ],
+ "key": {
+  "C": {
+   "item": "minecraft:cod"
+  },
+  "S": {
+   "item": "kozaky:sil"
+  }
+ },
+ "result": {
+  "id": "kozaky:taranya",
+  "count": 1
+ }
+}

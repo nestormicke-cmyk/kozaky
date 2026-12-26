@@ -1,0 +1,26 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "DRD",
+  "GZG",
+  "GRG"
+ ],
+ "key": {
+  "D": {
+   "item": "minecraft:diamond"
+  },
+  "G": {
+   "item": "minecraft:gold_ingot"
+  },
+  "R": {
+   "item": "minecraft:red_wool"
+  },
+  "Z": {
+   "item": "kozaky:zhupan"
+  }
+ },
+ "result": {
+  "id": "kozaky:otaman_zhupan",
+  "count": 1
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "WEW",
+  " O "
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:wheat"
+  },
+  "E": {
+   "item": "minecraft:egg"
+  },
+  "O": {
+   "item": "minecraft:bowl"
+  }
+ },
+ "result": {
+  "id": "kozaky:halushky",
+  "count": 1
+ }
+}
