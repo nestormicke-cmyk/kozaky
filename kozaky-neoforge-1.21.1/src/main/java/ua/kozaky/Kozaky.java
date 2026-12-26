@@ -91,6 +91,13 @@ public class Kozaky {
         ITEMS.registerSimpleBlockItem("viz", cart);
     }
 
+    static {
+        var lamp = BLOCKS.register("kahanets", () -> new Kahanets(BlockBehaviour.Properties.of().strength(0.4F)
+                .sound(SoundType.DECORATED_POT).noOcclusion().lightLevel(state ->
+                        state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT) ? 13 : 0)));
+        ITEMS.registerSimpleBlockItem("kahanets", lamp);
+    }
+
     static void decor(String name, SoundType sound) {
         var block = BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.of().strength(1.0F).sound(sound).noOcclusion());
         ITEMS.registerSimpleBlockItem(name, block);
@@ -106,7 +113,7 @@ public class Kozaky {
     static final DeferredItem<Item> RYAZHANKA = dish("ryazhanka", 6);
 
     static final DeferredItem<Item> ARKAN = ITEMS.register("arkan", () -> new Arkan(new Item.Properties().stacksTo(1)));
-    static final DeferredItem<Item> SPYS = ITEMS.register("spys", () -> new SwordItem(Tiers.IRON, new Item.Properties()
+    static final DeferredItem<Item> SPYS = ITEMS.register("spys", () -> new Spys(new Item.Properties()
             .attributes(SwordItem.createAttributes(Tiers.IRON, 4, -3.0F).withModifierAdded(
                     net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE,
                     new net.minecraft.world.entity.ai.attributes.AttributeModifier(
@@ -117,9 +124,16 @@ public class Kozaky {
     static final DeferredItem<Item> DUKAT = ITEMS.registerSimpleItem("dukat", new Item.Properties());
     static final DeferredItem<Item> HRAMOTA = ITEMS.register("hramota", () -> new Hramota(new Item.Properties().stacksTo(16)));
 
+    static final DeferredItem<Item> HALUSHKY = dish("halushky", 8);
+    static final DeferredItem<Item> SIL = ITEMS.registerSimpleItem("sil", new Item.Properties());
+    static final DeferredItem<Item> TARANYA = ITEMS.registerSimpleItem("taranya", new Item.Properties().food(
+            new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build()));
+
     static DeferredItem<Item> dish(String name, int nutrition) {
-        return ITEMS.registerSimpleItem(name, new Item.Properties().stacksTo(16).food(new FoodProperties.Builder()
-                .nutrition(nutrition).saturationModifier(0.7F).usingConvertsTo(Items.BOWL).build()));
+        var block = Food.register(name, nutrition, 0.7F);
+        return ITEMS.register(name, () -> new ItemNameBlockItem(block.get(), new Item.Properties().stacksTo(16)
+                .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(0.7F)
+                        .usingConvertsTo(Items.BOWL).build())));
     }
 
     static DeferredItem<Item> weapon(String name, int damage, float speed) {
@@ -134,8 +148,9 @@ public class Kozaky {
     }
 
     static DeferredItem<Item> food(String name, int nutrition, float saturation) {
-        return ITEMS.registerSimpleItem(name, new Item.Properties().food(
-                new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build()));
+        var block = Food.register(name, nutrition, saturation);
+        return ITEMS.register(name, () -> new ItemNameBlockItem(block.get(), new Item.Properties().food(
+                new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build())));
     }
 
     public Kozaky(IEventBus bus) {
@@ -155,6 +170,10 @@ public class Kozaky {
                 .build());
         MATERIALS.register(bus);
         BLOCKS.register(bus);
+        Food.BLOCKS.register(bus);
+        Sounds.ALL.register(bus);
+        Chumak.TYPE.getId();
+        Ordynets.TYPES.register(bus);
         ITEMS.register(bus);
         TABS.register(bus);
     }

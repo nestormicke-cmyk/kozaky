@@ -12,6 +12,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
+      - run: if [ -f kozaky.zip ]; then unzip -o kozaky.zip -d kozaky-neoforge-1.21.1; fi
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python3 music.py
+        working-directory: kozaky-neoforge-1.21.1
       - run: gradle build
         working-directory: kozaky-neoforge-1.21.1
       - uses: actions/upload-artifact@v4

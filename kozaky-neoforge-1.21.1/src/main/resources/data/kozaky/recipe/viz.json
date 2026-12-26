@@ -1,19 +1,16 @@
 {
+ "neoforge:conditions": [
+  {
+   "type": "neoforge:false"
+  }
+ ],
  "type": "minecraft:crafting_shaped",
  "pattern": [
-  "W W",
-  "PPP",
-  "S S"
+  "P"
  ],
  "key": {
-  "W": {
-   "item": "minecraft:wheat"
-  },
   "P": {
    "item": "minecraft:oak_planks"
-  },
-  "S": {
-   "item": "minecraft:stick"
   }
  },
  "result": {

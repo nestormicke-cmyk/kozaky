@@ -1,16 +1,16 @@
 {
  "type": "minecraft:crafting_shaped",
  "pattern": [
-  " R ",
+  " D ",
   "G G",
   " G "
  ],
  "key": {
-  "R": {
-   "item": "minecraft:redstone"
+  "D": {
+   "item": "minecraft:diamond"
   },
   "G": {
-   "item": "minecraft:gold_nugget"
+   "item": "minecraft:gold_ingot"
   }
  },
  "result": {

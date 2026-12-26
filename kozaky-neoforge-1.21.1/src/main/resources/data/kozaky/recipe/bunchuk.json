@@ -1,23 +1,26 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    " G ",
-    " SW",
-    " S "
-  ],
-  "key": {
-    "G": {
-      "item": "minecraft:gold_ingot"
-    },
-    "S": {
-      "item": "minecraft:stick"
-    },
-    "W": {
-      "item": "minecraft:string"
-    }
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "EGE",
+  "WSW",
+  "WSW"
+ ],
+ "key": {
+  "E": {
+   "item": "minecraft:emerald"
   },
-  "result": {
-    "id": "kozaky:bunchuk",
-    "count": 1
+  "G": {
+   "item": "minecraft:gold_block"
+  },
+  "W": {
+   "item": "minecraft:white_wool"
+  },
+  "S": {
+   "item": "minecraft:blaze_rod"
   }
+ },
+ "result": {
+  "id": "kozaky:bunchuk",
+  "count": 1
+ }
 }

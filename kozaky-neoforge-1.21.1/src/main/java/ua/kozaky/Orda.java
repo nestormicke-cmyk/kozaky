@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
@@ -28,13 +27,13 @@ public class Orda {
         double angle = level.random.nextDouble() * Math.PI * 2;
         int spawned = 0;
         for (int i = 0; i < 5; i++) {
-            Mob mob = i < 3 ? EntityType.PILLAGER.create(level) : EntityType.VINDICATOR.create(level);
+            Mob mob = Ordynets.TYPE.get().create(level);
             if (mob == null) continue;
             BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.blockPosition().offset(
                     (int) (Math.cos(angle) * 24) + i, 0, (int) (Math.sin(angle) * 24) + level.random.nextInt(4)));
             mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null);
-            if (i >= 3) mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Kozaky.SHABLIA.get()));
+            mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(i < 2 ? net.minecraft.world.item.Items.BOW : Kozaky.SHABLIA.get()));
             mob.setCustomName(Component.translatable("kozaky.orda"));
             mob.addTag("kozaky_orda");
             mob.setTarget(player);

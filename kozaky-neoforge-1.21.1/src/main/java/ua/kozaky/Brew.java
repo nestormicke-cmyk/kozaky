@@ -79,7 +79,7 @@ public class Brew extends Block {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
             int stage = state.getValue(STAGE);
-            Component text = stage == 0 ? Component.translatable("kozaky.brew.empty", input.get().getDescription())
+            Component text = stage == 0 ? Component.translatable("kozaky.brew.need." + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this).getPath())
                     : Component.translatable(stage == 1 ? "kozaky.brew.wait" : "kozaky.brew.ready", output.get().getDescription());
             player.displayClientMessage(text, true);
         }

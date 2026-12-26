@@ -1,20 +1,23 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    " GG",
-    " SG",
-    "S  "
-  ],
-  "key": {
-    "G": {
-      "item": "minecraft:gold_ingot"
-    },
-    "S": {
-      "item": "minecraft:stick"
-    }
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  " DG",
+  " GD",
+  "B  "
+ ],
+ "key": {
+  "D": {
+   "item": "minecraft:diamond"
   },
-  "result": {
-    "id": "kozaky:bulava",
-    "count": 1
+  "G": {
+   "item": "minecraft:gold_block"
+  },
+  "B": {
+   "item": "minecraft:blaze_rod"
   }
+ },
+ "result": {
+  "id": "kozaky:bulava",
+  "count": 1
+ }
 }

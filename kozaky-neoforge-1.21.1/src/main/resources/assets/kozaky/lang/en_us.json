@@ -52,5 +52,16 @@
  "kozaky.orda": "Ординець",
  "kozaky.orda.alarm": "Орда в степу! До зброї!",
  "kozaky.bought": "Чумак продав: %s",
- "kozaky.viz": "Три дукати за товар. Візьміть дукати в руку"
+ "kozaky.viz": "Три дукати за товар. Візьміть дукати в руку",
+ "kozaky.brew.need.glechyk": "Порожньо. Потрібне відро молока",
+ "kozaky.brew.need.bochka": "Порожньо. Потрібен хліб",
+ "kozaky.brew.need.kazan": "Порожньо. Потрібна сира свинина",
+ "kozaky.chumak": "Чумак",
+ "entity.kozaky.ordynets": "Ординець",
+ "item.kozaky.halushky": "Галушки",
+ "item.kozaky.sil": "Сіль",
+ "item.kozaky.taranya": "Тараня",
+ "block.kozaky.kahanets": "Каганець",
+ "entity.kozaky.chumak": "Чумак",
+ "kozaky.chumaks.arrive": "Чумаки їдуть! Стають на привал неподалік"
 }

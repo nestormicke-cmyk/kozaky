@@ -1,20 +1,23 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    " II",
-    " SI",
-    "S  "
-  ],
-  "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "S": {
-      "item": "minecraft:stick"
-    }
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  " IB",
+  " BI",
+  "S  "
+ ],
+ "key": {
+  "I": {
+   "item": "minecraft:iron_ingot"
   },
-  "result": {
-    "id": "kozaky:pernach",
-    "count": 1
+  "B": {
+   "item": "minecraft:iron_block"
+  },
+  "S": {
+   "item": "minecraft:blaze_rod"
   }
+ },
+ "result": {
+  "id": "kozaky:pernach",
+  "count": 1
+ }
 }
