@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "kozaky:block/gont_slab"
+  },
+  "type=top": {
+   "model": "kozaky:block/gont_slab_top"
+  },
+  "type=double": {
+   "model": "kozaky:block/gont"
+  }
+ }
+}

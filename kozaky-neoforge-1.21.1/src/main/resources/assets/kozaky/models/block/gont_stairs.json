@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/stairs",
+ "textures": {
+  "bottom": "kozaky:block/gont",
+  "top": "kozaky:block/gont",
+  "side": "kozaky:block/gont"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "WW",
+  "WW"
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:sugar_cane"
+  }
+ },
+ "result": {
+  "id": "kozaky:ocheret",
+  "count": 4
+ }
+}

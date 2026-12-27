@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "SSS"
+ ],
+ "key": {
+  "S": {
+   "item": "kozaky:ocheret"
+  }
+ },
+ "result": {
+  "id": "kozaky:ocheret_slab",
+  "count": 6
+ }
+}

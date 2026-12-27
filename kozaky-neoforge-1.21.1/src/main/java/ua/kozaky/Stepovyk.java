@@ -61,7 +61,7 @@ public class Stepovyk {
         if (ground == null) return;
         int roll = random.nextInt(100);
         String kind = roll < 40 ? "mazanka" : roll < 55 ? "khutir" : roll < 68 ? "mlyn" : roll < 80 ? "stan"
-                : roll < 84 ? "sich" : roll < 94 ? "kurhan" : "";
+                : roll < 84 ? "sich" : roll < 90 ? "kurhan" : "pole";
         if (!kind.isEmpty() && !place(level, kind, ground)) return;
         cells.done.add(key);
         cells.setDirty();
@@ -102,7 +102,11 @@ public class Stepovyk {
                 int roll = level.getRandom().nextInt(100);
                 yield Mista.build(level, ground, roll < 50 ? 1 : roll < 82 ? 2 : 3);
             }
-            case "sich" -> untouched(level, ground, -14, 14, -14, 14) && Sporudy.build(kind, level, ground);
+            case "sich" -> Krasa.sich(level, ground);
+            case "pole" -> {
+                Krasa.fields(level, ground, 28 + level.getRandom().nextInt(24));
+                yield true;
+            }
             case "stan" -> untouched(level, ground, -13, 13, -13, 13) && Sporudy.build(kind, level, ground);
             case "mlyn" -> untouched(level, ground, -7, 7, -5, 5) && Sporudy.build(kind, level, ground);
             default -> level.setBlock(ground.above(), BuiltInRegistries.BLOCK.get(

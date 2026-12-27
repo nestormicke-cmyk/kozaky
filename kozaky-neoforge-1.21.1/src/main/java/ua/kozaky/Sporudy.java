@@ -41,7 +41,7 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
     static boolean build(String kind, WorldGenLevel level, BlockPos o) {
         return switch (kind) {
             case "khutir" -> Mista.build(level, o, 1);
-            case "sich" -> sich(level, o);
+            case "sich" -> Krasa.sich(level, o);
             case "stan" -> stan(level, o);
             default -> mlyn(level, o);
         };

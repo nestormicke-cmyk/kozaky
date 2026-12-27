@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "kozaky:block/ocheret_slab"
+  },
+  "type=top": {
+   "model": "kozaky:block/ocheret_slab_top"
+  },
+  "type=double": {
+   "model": "kozaky:block/ocheret"
+  }
+ }
+}

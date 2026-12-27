@@ -60,6 +60,12 @@ public class Visitors {
             player.displayClientMessage(Component.translatable("kozaky.fame", fame, Stosunky.rank(fame)), false);
             return 1;
         }));
+        event.getDispatcher().register(Commands.literal("kozaky").requires(source -> source.hasPermission(2))
+                .then(Commands.literal("pole").executes(context -> {
+                    ServerPlayer player = context.getSource().getPlayerOrException();
+                    Krasa.fields(player.serverLevel(), player.blockPosition().below(), 40);
+                    return 1;
+                })));
         for (int size = 2; size <= 3; size++) {
             int n = size;
             event.getDispatcher().register(Commands.literal("kozaky").requires(source -> source.hasPermission(2))
@@ -75,7 +81,7 @@ public class Visitors {
             event.getDispatcher().register(Commands.literal("kozaky").requires(source -> source.hasPermission(2))
                     .then(Commands.literal(name).executes(context -> {
                         ServerPlayer player = context.getSource().getPlayerOrException();
-                        BlockPos at = player.blockPosition().offset(0, -1, 20);
+                        BlockPos at = player.blockPosition().offset(0, -1, name.equals("sich") ? 46 : 20);
                         if (!Sporudy.build(name, player.serverLevel(), at)) {
                             player.displayClientMessage(Component.translatable("kozaky.mazanka.nospace"), false);
                         }

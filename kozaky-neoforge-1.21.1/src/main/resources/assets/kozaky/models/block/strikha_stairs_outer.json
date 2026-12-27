@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/outer_stairs",
+ "textures": {
+  "bottom": "kozaky:block/strikha",
+  "top": "kozaky:block/strikha",
+  "side": "kozaky:block/strikha"
+ }
+}

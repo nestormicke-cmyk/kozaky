@@ -115,9 +115,9 @@ public class Khata {
         Block wall = find("mazanka", "mazankablock", Blocks.CALCITE);
         String colour = pick(random, List.of("lightblue", "yellow", "red", "blue", "green", "cyan", "orange", "pink"));
         Block corner = random.nextBoolean() ? find("mazanka", colour + "mazankablock", Blocks.STRIPPED_OAK_LOG) : wall;
-        boolean dark = random.nextBoolean();
-        Block stairs = find("mazanka", dark ? "darckocheretstair" : "ocheretstair", dark ? Blocks.DARK_OAK_STAIRS : Blocks.SPRUCE_STAIRS);
-        Block slab = find("mazanka", dark ? "darckocheretslab" : "ocheretslab", dark ? Blocks.DARK_OAK_SLAB : Blocks.SPRUCE_SLAB);
+        Dakh.Roof roofing = random.nextInt(10) < 7 ? Dakh.STRIKHA : Dakh.OCHERET;
+        Block stairs = roofing.stairs().get();
+        Block slab = roofing.slab().get();
         Block window = find("mazanka", "smallwindow", Blocks.GLASS_PANE);
         Block shutter = pick(random, List.of(Blocks.WARPED_TRAPDOOR, Blocks.OAK_TRAPDOOR, Blocks.SPRUCE_TRAPDOOR, Blocks.MANGROVE_TRAPDOOR));
         Block door = pick(random, List.of(Blocks.SPRUCE_DOOR, Blocks.OAK_DOOR, Blocks.DARK_OAK_DOOR, Blocks.MANGROVE_DOOR));
@@ -135,6 +135,10 @@ public class Khata {
             }
             p.put(x, 4, z, Blocks.SPRUCE_PLANKS);
         }
+        for (int x : new int[] {-2, 2}) for (int y = 1; y <= 3; y++) {
+            p.put(x, y, -3, Blocks.STRIPPED_DARK_OAK_LOG);
+            p.put(x, y, 4, Blocks.STRIPPED_DARK_OAK_LOG);
+        }
         // the earth bench around the house (pryzba)
         for (int x = -6; x <= 6; x++) {
             if (Math.abs(x) > 1) p.put(x, 1, -4, base);
@@ -143,6 +147,15 @@ public class Khata {
         for (int z = -3; z <= 4; z++) {
             p.put(-6, 1, z, base);
             p.put(6, 1, z, base);
+        }
+        // a fringe of eaves all around
+        for (int x = -7; x <= 7; x++) {
+            p.put(x, 4, -5, slab);
+            p.put(x, 4, 6, slab);
+        }
+        for (int z = -4; z <= 5; z++) {
+            p.put(-7, 4, z, slab);
+            p.put(7, 4, z, slab);
         }
         // hip roof with wide eaves
         for (int k = 0; k <= 4; k++) {
@@ -161,7 +174,8 @@ public class Khata {
             p.put(x0, y, z1, with(turned(stairs, Direction.NORTH), shape, StairsShape.OUTER_RIGHT));
             p.put(x1, y, z1, with(turned(stairs, Direction.NORTH), shape, StairsShape.OUTER_LEFT));
         }
-        for (int x = -1; x <= 1; x++) for (int z = 0; z <= 1; z++) p.put(x, 9, z, slab);
+        for (int x = -1; x <= 1; x++) for (int z = 0; z <= 1; z++) p.put(x, 9, z, roofing.block().get());
+        for (int x = -1; x <= 1; x++) p.put(x, 10, 0, slab);
         // chimney
         int chimney = random.nextBoolean() ? 3 : -3;
         for (int y = 5; y <= 9; y++) p.put(chimney, y, 2, Blocks.BRICKS);
@@ -255,10 +269,20 @@ public class Khata {
         // flowers under the front windows
         List<Block> flowers = List.of(Blocks.POPPY, Blocks.CORNFLOWER, Blocks.DANDELION, Blocks.OXEYE_DAISY, Blocks.PINK_TULIP,
                 Blocks.ALLIUM, Blocks.AZURE_BLUET);
+        // flower boxes along the front wall
         for (int x = -6; x <= 6; x++) {
             if (Math.abs(x) <= 2) continue;
-            if (random.nextInt(4) != 0) p.put(x, 1, -5, pick(random, flowers));
+            p.put(x, 1, -5, pick(random, flowers));
+            p.put(x, 1, -6, turned(Blocks.SPRUCE_TRAPDOOR, Direction.NORTH).setValue(BlockStateProperties.OPEN, true));
         }
+        // flower beds by the gate and a mottled path
+        for (int x = -7; x <= 7; x++) {
+            if (Math.abs(x) > 1 && random.nextInt(3) != 0) p.put(x, 1, -7, pick(random, flowers));
+        }
+        for (int x = -3; x <= 3; x++) for (int z = -8; z <= -5; z++) {
+            if (random.nextInt(Math.abs(x) + 2) == 0) p.put(x, 0, z, random.nextBoolean() ? Blocks.DIRT_PATH : Blocks.COARSE_DIRT);
+        }
+        for (int x : new int[] {-2, 2}) p.put(x, 2, -8, Blocks.LANTERN);
         for (int x : new int[] {-7, 7}) if (random.nextBoolean()) {
             BlockState tall = pick(random, List.of(Blocks.SUNFLOWER, Blocks.ROSE_BUSH, Blocks.PEONY, Blocks.LILAC)).defaultBlockState();
             p.put(x, 1, -6, tall.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.LOWER));

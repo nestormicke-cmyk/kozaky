@@ -214,6 +214,7 @@ public class Kozaky {
         MATERIALS.register(bus);
         BLOCKS.register(bus);
         Odiah.register();
+        Dakh.load();
         Sporudy.load();
         Mazanka.FEATURES.register(bus);
         Food.BLOCKS.register(bus);

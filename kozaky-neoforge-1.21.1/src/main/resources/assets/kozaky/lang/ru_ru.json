@@ -132,5 +132,15 @@
  "kozaky.rank.polkovnyk": "полковник",
  "kozaky.noenemy": "«З ворогом не торгуємо!»",
  "kozaky.truce": "Ординець узяв викуп. Цілий день орда вас не чіпатиме",
- "kozaky.murza": "Мурза"
+ "kozaky.murza": "Мурза",
+ "block.kozaky.strikha": "Солом’яна стріха",
+ "block.kozaky.strikha_stairs": "Солом’яна стріха (сходинка)",
+ "block.kozaky.strikha_slab": "Солом’яна стріха (плита)",
+ "block.kozaky.ocheret": "Очеретяна стріха",
+ "block.kozaky.ocheret_stairs": "Очеретяна стріха (сходинка)",
+ "block.kozaky.ocheret_slab": "Очеретяна стріха (плита)",
+ "block.kozaky.gont": "Ґонт",
+ "block.kozaky.gont_stairs": "Ґонт (сходинка)",
+ "block.kozaky.gont_slab": "Ґонт (плита)",
+ "block.kozaky.khrest_bani": "Хрест для бані"
 }

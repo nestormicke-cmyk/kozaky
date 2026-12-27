@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 @EventBusSubscriber(modid = Kozaky.ID)
 public class Mista {
     private static final int STEP = 21;
-    private static final ArrayDeque<Runnable> JOBS = new ArrayDeque<>();
+    static final ArrayDeque<Runnable> JOBS = new ArrayDeque<>();
 
     @SubscribeEvent
     static void tick(ServerTickEvent.Post event) {
@@ -49,13 +49,24 @@ public class Mista {
                     : (j > 0 ? Direction.NORTH : Direction.SOUTH);
             if (church && near && j == -1) {
                 church = false;
-                JOBS.add(() -> church(level, at));
+                JOBS.add(() -> {
+                    Khata.Plan lot = new Khata.Plan(level, at, Rotation.NONE);
+                    if (lot.free(8)) {
+                        lot.level(8);
+                        Krasa.church(level, at);
+                    }
+                });
                 continue;
             }
             int roll = near ? 0 : random.nextInt(10);
             JOBS.add(() -> lot(level, at, front, roll));
         }
         JOBS.add(() -> streets(level, center, reach));
+        // wheat all around
+        int away = reach * STEP + 40;
+        for (Direction side : new Direction[] {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
+            if (size > 1 || random.nextInt(2) == 0) JOBS.add(() -> Krasa.fields(level, center.relative(side, away), 16 + size * 8));
+        }
         return true;
     }
 
