@@ -74,7 +74,7 @@ public class Visitors {
             event.getDispatcher().register(Commands.literal("kozaky").requires(source -> source.hasPermission(2))
                     .then(Commands.literal(n == 2 ? "selo" : "misto").executes(context -> {
                         ServerPlayer player = context.getSource().getPlayerOrException();
-                        if (!Mista.build(player.serverLevel(), player.blockPosition().offset(0, -1, 24), n)) {
+                        if (!Mista.build(player.serverLevel(), player.blockPosition().offset(0, -1, n == 3 ? 70 : 24), n)) {
                             player.displayClientMessage(Component.translatable("kozaky.mazanka.nospace"), false);
                         }
                         return 1;
@@ -84,7 +84,7 @@ public class Visitors {
             event.getDispatcher().register(Commands.literal("kozaky").requires(source -> source.hasPermission(2))
                     .then(Commands.literal(name).executes(context -> {
                         ServerPlayer player = context.getSource().getPlayerOrException();
-                        BlockPos at = player.blockPosition().offset(0, -1, name.equals("sich") ? 46 : 20);
+                        BlockPos at = player.blockPosition().offset(0, -1, name.equals("sich") ? 58 : 20);
                         if (!Sporudy.build(name, player.serverLevel(), at)) {
                             player.displayClientMessage(Component.translatable("kozaky.mazanka.nospace"), false);
                         }

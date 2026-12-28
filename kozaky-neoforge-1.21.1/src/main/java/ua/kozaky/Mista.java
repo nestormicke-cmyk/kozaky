@@ -31,6 +31,7 @@ public class Mista {
     static void stop(ServerStoppedEvent event) { JOBS.clear(); }
 
     static boolean build(WorldGenLevel level, BlockPos center, int size) {
+        if (size == 3) return Misto.town(level, center);
         RandomSource random = level.getRandom();
         Khata.Plan square = new Khata.Plan(level, center, Rotation.NONE);
         if (!square.free(8)) return false;

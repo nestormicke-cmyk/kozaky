@@ -197,11 +197,13 @@ public class Kozaky {
             AnimalArmorItem.BodyType.EQUESTRIAN, false, new Item.Properties().stacksTo(1)));
 
     static {
-        var cannon = Food.BLOCKS.register("harmata", () -> new Harmata(BlockBehaviour.Properties.of().strength(3.0F).sound(SoundType.METAL).noOcclusion()));
-        ITEMS.registerSimpleBlockItem("harmata", cannon);
+        Food.BLOCKS.register("harmata", () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of().strength(1.0F).noOcclusion()));
+        Food.BLOCKS.register("harmata_stvol", () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of().strength(1.0F).noOcclusion()));
         var flag = Food.BLOCKS.register("prapor", () -> new Prapor(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
         ITEMS.registerSimpleBlockItem("prapor", flag);
     }
+
+    static final DeferredItem<Item> HARMATA = ITEMS.register("harmata", () -> new Harmata(new Item.Properties().stacksTo(1)));
 
     static DeferredItem<Item> dish(String name, int nutrition) {
         var block = Food.register(name, nutrition, 0.7F);
@@ -235,7 +237,8 @@ public class Kozaky {
         bus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent e) ->
                 e.registrar("1").playToServer(Shoot.TYPE, Shoot.CODEC, (packet, context) -> context.enqueueWork(() -> {
                     var player = context.player();
-                    if (player.getMainHandItem().getItem() instanceof Gun gun) gun.shoot(player.level(), player);
+                    if (player.getVehicle() instanceof Garmata cannon) cannon.fire(player);
+                    else if (player.getMainHandItem().getItem() instanceof Gun gun) gun.shoot(player.level(), player);
                 })));
         TABS.register("main", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.kozaky"))
@@ -246,6 +249,7 @@ public class Kozaky {
         BLOCKS.register(bus);
         Odiah.register();
         Dakh.load();
+        Napii.load();
         Sporudy.load();
         Mazanka.FEATURES.register(bus);
         Food.BLOCKS.register(bus);
@@ -253,6 +257,8 @@ public class Kozaky {
         Sounds.ALL.register(bus);
         Chumak.TYPE.getId();
         Moskovyt.TYPE.getId();
+        Garmata.TYPE.getId();
+        Yadro.TYPE.getId();
         VizCart.TYPE.getId();
         Ordynets.TYPES.register(bus);
         ITEMS.register(bus);

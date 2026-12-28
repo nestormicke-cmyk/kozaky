@@ -92,28 +92,7 @@ public class Krasa {
 
     /** A round fortress with a moat, a rampart, barracks, church and gate tower. */
     static boolean sich(WorldGenLevel level, BlockPos center) {
-        int size = 38;
-        Khata.Plan p = new Khata.Plan(level, center, Rotation.NONE);
-        // every fourth column is checked: flat, natural and with nothing built
-        for (int x = -size; x <= size; x += 4) for (int z = -size; z <= size; z += 4) {
-            if (!natural(p.get(x, 0, z)) && !Mazanka.vegetation(p.get(x, 0, z))) return false;
-            if (Mazanka.vegetation(p.get(x, -2, z))) return false;
-            for (int y = 2; y <= 7; y++) if (!Mazanka.vegetation(p.get(x, y, z))) return false;
-        }
-        for (int strip = -size; strip <= size; strip += 7) {
-            int from = strip;
-            Mista.JOBS.add(() -> ground(p, from, Math.min(size, from + 6), size));
-        }
-        int[][] barracks = {{-10, -21, 0}, {10, -21, 0}, {-22, -7, 1}, {-22, 8, 1}, {22, -7, 1}, {22, 8, 1}, {-11, 21, 0}, {11, 21, 0}};
-        for (int[] b : barracks) {
-            Mista.JOBS.add(() -> kurin(level, center.offset(b[0], 0, b[1]),
-                    b[2] == 0 ? (b[1] > 0 ? Rotation.NONE : Rotation.CLOCKWISE_180)
-                            : (b[0] > 0 ? Rotation.CLOCKWISE_90 : Rotation.COUNTERCLOCKWISE_90)));
-        }
-        Mista.JOBS.add(() -> church(level, center.offset(0, 0, 7)));
-        Mista.JOBS.add(() -> gateTower(level, center.offset(0, 0, -31)));
-        Mista.JOBS.add(() -> garrison(p));
-        return true;
+        return Misto.sich(level, center);
     }
 
     private static void ground(Khata.Plan p, int from, int to, int size) {

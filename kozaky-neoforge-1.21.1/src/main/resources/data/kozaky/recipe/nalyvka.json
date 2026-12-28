@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "RSR",
+  " B "
+ ],
+ "key": {
+  "R": {
+   "item": "minecraft:sweet_berries"
+  },
+  "S": {
+   "item": "minecraft:sugar"
+  },
+  "B": {
+   "item": "minecraft:glass_bottle"
+  }
+ },
+ "result": {
+  "id": "kozaky:nalyvka",
+  "count": 2
+ }
+}

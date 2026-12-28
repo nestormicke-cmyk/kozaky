@@ -28,7 +28,7 @@ public class Skarby {
                 new Find(Kozaky.KHREST.get(), 1, 2), new Find(Kozaky.NAMYSTO.get(), 1, 2), new Find(Kozaky.PERSTEN.get(), 1, 1),
                 new Find(Kozaky.LIULKA.get(), 1, 2), new Find(Kozaky.PIDKOVA.get(), 2, 2), new Find(Kozaky.HRAMOTA.get(), 1, 1),
                 new Find(Kozaky.YATAGAN.get(), 1, 1), new Find(Kozaky.CHEKAN.get(), 1, 1), new Find(Kozaky.PISTOL.get(), 1, 1),
-                new Find(Odiah.misiurka.get(), 1, 1), new Find(Kozaky.KAZNA.get(), 1, 2), new Find(Kozaky.SULYTSIA.get(), 6, 3), new Find(Kozaky.KALKAN.get(), 1, 1),
+                new Find(Odiah.misiurka.get(), 1, 1), new Find(Kozaky.KAZNA.get(), 1, 2), new Find(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "horilka")), 2, 3), new Find(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "medovukha")), 2, 3), new Find(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "pyvo")), 2, 3), new Find(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "nalyvka")), 2, 3), new Find(Kozaky.SULYTSIA.get(), 6, 3), new Find(Kozaky.KALKAN.get(), 1, 1),
                 new Find(Kozaky.LUK.get(), 1, 1), new Find(Kozaky.POPONA.get(), 1, 1), new Find(Kozaky.ZIRKA.get(), 1, 1));
     }
 

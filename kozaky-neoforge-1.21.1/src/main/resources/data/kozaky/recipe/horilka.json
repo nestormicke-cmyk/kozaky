@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "WWW",
+  " B "
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:wheat"
+  },
+  "B": {
+   "item": "minecraft:glass_bottle"
+  }
+ },
+ "result": {
+  "id": "kozaky:horilka",
+  "count": 2
+ }
+}

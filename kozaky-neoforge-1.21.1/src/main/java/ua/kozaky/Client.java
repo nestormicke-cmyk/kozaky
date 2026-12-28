@@ -149,17 +149,41 @@ public class Client {
             lastAim = aim;
             aim = Mth.clamp(aim + (aiming(player) ? 0.34F : -0.34F), 0, 1);
             boolean down = mc.options.keyAttack.isDown();
-            if (down && !wasDown && mc.screen == null && player.getMainHandItem().getItem() instanceof Gun) {
+            if (player.getVehicle() instanceof Garmata cannon && player.tickCount % 3 == 0) trajectory(cannon, player);
+            if (down && !wasDown && mc.screen == null
+                    && (player.getVehicle() instanceof Garmata || player.getMainHandItem().getItem() instanceof Gun)) {
                 PacketDistributor.sendToServer(new Shoot());
             }
             wasDown = down;
+        }
+
+        // the dotted arc shows where the ball will land
+        private static void trajectory(Garmata cannon, LocalPlayer player) {
+            var level = player.clientLevel;
+            var velocity = net.minecraft.world.phys.Vec3.directionFromRotation(
+                    Garmata.elevation(player.getXRot()), player.getYRot()).scale(Garmata.SPEED);
+            var pos = cannon.muzzle(velocity.normalize());
+            for (int i = 0; i < 100; i++) {
+                var next = pos.add(velocity);
+                var hit = level.clip(new net.minecraft.world.level.ClipContext(pos, next,
+                        net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.ANY, player));
+                if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+                    for (int k = 0; k < 6; k++) level.addParticle(net.minecraft.core.particles.ParticleTypes.FLAME, true,
+                            hit.getLocation().x, hit.getLocation().y + 0.2 + k * 0.4, hit.getLocation().z, 0, 0, 0);
+                    return;
+                }
+                if (i % 2 == 1) level.addParticle(net.minecraft.core.particles.ParticleTypes.CRIT, true, next.x, next.y, next.z, 0, 0, 0);
+                pos = next;
+                velocity = velocity.scale(0.99).add(0, -0.03, 0);
+            }
         }
 
         // left click fires the gun instead of punching or breaking blocks
         @SubscribeEvent
         static void attack(InputEvent.InteractionKeyMappingTriggered event) {
             var player = Minecraft.getInstance().player;
-            if (event.isAttack() && player != null && player.getMainHandItem().getItem() instanceof Gun) {
+            if (event.isAttack() && player != null
+                    && (player.getVehicle() instanceof Garmata || player.getMainHandItem().getItem() instanceof Gun)) {
                 event.setSwingHand(false);
                 event.setCanceled(true);
             }

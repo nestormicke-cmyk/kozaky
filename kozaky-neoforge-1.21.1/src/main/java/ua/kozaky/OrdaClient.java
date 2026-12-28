@@ -137,6 +137,39 @@ public class OrdaClient {
         }
     }
 
+    static class CannonRenderer extends EntityRenderer<Garmata> {
+        CannonRenderer(EntityRendererProvider.Context context) { super(context); }
+
+        private static void part(String name, PoseStack pose, MultiBufferSource buffer, int light) {
+            var block = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(Kozaky.ID, name));
+            pose.pushPose();
+            pose.translate(-0.5F, 0.0F, -0.5F);
+            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(block.defaultBlockState(), pose, buffer, light,
+                    OverlayTexture.NO_OVERLAY);
+            pose.popPose();
+        }
+
+        @Override
+        public void render(Garmata cannon, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffer, int light) {
+            var gunner = cannon.getFirstPassenger();
+            float turn = gunner != null ? gunner.getViewYRot(partialTick) : cannon.getYRot();
+            float pitch = gunner != null ? Garmata.elevation(gunner.getViewXRot(partialTick)) : cannon.getXRot();
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(180.0F - turn));
+            pose.scale(1.25F, 1.25F, 1.25F);
+            part("harmata", pose, buffer, light);
+            // the barrel tilts on its axle
+            pose.translate(0.0F, 0.5625F, 0.0625F);
+            pose.mulPose(Axis.XP.rotationDegrees(-pitch));
+            pose.translate(0.0F, -0.5625F, -0.0625F);
+            part("harmata_stvol", pose, buffer, light);
+            pose.popPose();
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Garmata cannon) { return InventoryMenu.BLOCK_ATLAS; }
+    }
+
     static class CartRenderer extends EntityRenderer<VizCart> {
         CartRenderer(EntityRendererProvider.Context context) { super(context); }
 
@@ -163,5 +196,8 @@ public class OrdaClient {
         event.registerEntityRenderer(Chumak.TYPE.get(), context ->
                 new Dressed<>(context, new ChumakModel(context.bakeLayer(CHUMAK)), "chumak", 6));
         event.registerEntityRenderer(VizCart.TYPE.get(), CartRenderer::new);
+        event.registerEntityRenderer(Garmata.TYPE.get(), CannonRenderer::new);
+        event.registerEntityRenderer(Yadro.TYPE.get(), context ->
+                new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 2.2F, false));
     }
 }

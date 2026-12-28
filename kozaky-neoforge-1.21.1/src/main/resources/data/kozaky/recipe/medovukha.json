@@ -1,0 +1,22 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "WHW",
+  " B "
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:wheat"
+  },
+  "H": {
+   "item": "minecraft:honey_bottle"
+  },
+  "B": {
+   "item": "minecraft:glass_bottle"
+  }
+ },
+ "result": {
+  "id": "kozaky:medovukha",
+  "count": 2
+ }
+}

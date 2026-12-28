@@ -169,6 +169,10 @@ public class Chumak extends WanderingTrader implements net.minecraft.world.entit
 
     private static java.util.List<Good> goods() {
         return java.util.List.of(
+            new Good(3, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "horilka")), 2)),
+            new Good(4, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "medovukha")), 2)),
+            new Good(2, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "pyvo")), 2)),
+            new Good(4, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "nalyvka")), 2)),
             new Good(14, () -> new ItemStack(Kozaky.LUK.get(), 1)),
             new Good(3, () -> new ItemStack(Kozaky.SULYTSIA.get(), 4)),
             new Good(16, () -> new ItemStack(Kozaky.KALKAN.get(), 1)),
