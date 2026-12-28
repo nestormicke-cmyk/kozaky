@@ -99,6 +99,7 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
             chest.setItem(3, new ItemStack(Kozaky.DUKAT.get(), ducats));
             chest.setItem(13, new ItemStack(prize));
             chest.setItem(20, new ItemStack(Kozaky.KULI.get(), 12));
+            Skarby.fill(chest, level.getRandom());
         }
     }
 
@@ -229,22 +230,12 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
 
     private static boolean stan(WorldGenLevel level, BlockPos o) {
         if (!prepare(level, o, -13, 13, -13, 13)) return false;
-        var wool = java.util.List.of(Blocks.BROWN_WOOL, Blocks.GRAY_WOOL, Blocks.RED_WOOL, Blocks.WHITE_WOOL,
-                Blocks.BLACK_WOOL, Blocks.GREEN_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.YELLOW_WOOL);
-        Block[] colors = new Block[4];
-        for (int i = 0; i < 4; i++) colors[i] = Mazanka.pick(level.getRandom(), wool);
         int[][] tents = {{-8, -7}, {8, -7}, {-8, 7}, {8, 7}};
+        int first = level.getRandom().nextInt(4);
         for (int i = 0; i < 4; i++) {
-            int cx = tents[i][0], cz = tents[i][1];
-            double[] radius = {3.4, 3.1, 2.4, 1.6, 0.8, 0};
-            for (int layer = 0; layer < 5; layer++) for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
-                double d = Math.sqrt(dx * dx + dz * dz);
-                if (d > radius[layer] || d <= Math.min(radius[layer] - 1.1, radius[layer + 1] - 0.3)) continue;
-                boolean door = layer < 2 && dz == 0 && (cx < 0 ? dx > 1 : dx < -1);
-                if (!door) set(level, o, cx + dx, 1 + layer, cz + dz, layer == 2 ? colors[(i + 1) % 4] : colors[i]);
-            }
-            set(level, o, cx, 6, cz, Blocks.SPRUCE_FENCE);
-            set(level, o, cx, 1, cz + (cz < 0 ? -1 : 1), Blocks.BROWN_CARPET);
+            // every door looks towards the fire
+            Plans.place(new Khata.Plan(level, o.offset(tents[i][0], 0, tents[i][1]),
+                    tents[i][1] < 0 ? Rotation.NONE : Rotation.CLOCKWISE_180), "shatro_" + (first + i) % 4);
         }
         set(level, o, 0, 1, 0, Blocks.CAMPFIRE);
         set(level, o, 3, 1, 0, own("kazan"));
@@ -265,58 +256,24 @@ public class Sporudy extends Feature<NoneFeatureConfiguration> {
         }
         person(level, o.offset(-1, 1, 9), "kozaky.branets", null, "kozaky_captive");
         person(level, o.offset(1, 1, 10), "kozaky.branets", null, "kozaky_captive");
+        boolean muscovites = level.getRandom().nextInt(3) == 0;
         for (int i = 0, guards = 5 + level.getRandom().nextInt(4); i < guards; i++) {
-            Ordynets guard = Ordynets.TYPE.get().create(level.getLevel());
+            Ordynets guard = muscovites ? Moskovyt.TYPE.get().create(level.getLevel()) : Ordynets.TYPE.get().create(level.getLevel());
             if (guard != null) {
                 guard.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(
-                        i % 3 == 0 ? net.minecraft.world.item.Items.BOW : Kozaky.SHABLIA.get()));
+                        muscovites ? (i % 2 == 0 ? Kozaky.MUSHKET.get() : Kozaky.BERDYSH.get())
+                                : (i % 2 == 0 ? net.minecraft.world.item.Items.BOW : Kozaky.YATAGAN.get())));
                 guard.addTag("kozaky_orda");
-                spawn(level, o.offset((i % 4) * 3 - 5, 1, i < 4 ? -3 : 3), guard, "kozaky.orda");
+                spawn(level, o.offset((i % 4) * 3 - 5, 1, i < 4 ? -3 : 3), guard, muscovites ? "kozaky.mosk" : "kozaky.orda");
+                if (!muscovites && i < 2) Orda.mount(level, guard);
             }
         }
         return true;
     }
 
     private static boolean mlyn(WorldGenLevel level, BlockPos o) {
-        if (!prepare(level, o, -7, 7, -5, 5)) return false;
-        Block boards = Mazanka.pick(level.getRandom(), java.util.List.of(Blocks.SPRUCE_PLANKS, Blocks.OAK_PLANKS, Blocks.CALCITE));
-        Block sail = Mazanka.pick(level.getRandom(), java.util.List.of(Blocks.WHITE_WOOL, Blocks.BROWN_WOOL, Blocks.LIGHT_GRAY_WOOL));
-        for (int y = 1; y <= 10; y++) {
-            int s = y < 5 ? 3 : 2;
-            for (int x = -s; x <= s; x++) for (int z = -s; z <= s; z++) {
-                if (Math.abs(x) == s || Math.abs(z) == s) {
-                    set(level, o, x, y, z, Math.abs(x) == s && Math.abs(z) == s ? Blocks.SPRUCE_LOG : boards);
-                }
-            }
-        }
-        for (int k = 0; k <= 2; k++) {
-            int r = 3 - k;
-            for (int i = -r; i <= r; i++) {
-                set(level, o, i, 11 + k, -r, Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-                set(level, o, i, 11 + k, r, Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
-                if (Math.abs(i) < r) {
-                    set(level, o, -r, 11 + k, i, Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
-                    set(level, o, r, 11 + k, i, Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
-                }
-            }
-        }
-        set(level, o, 0, 14, 0, Blocks.DARK_OAK_SLAB);
-        for (int y = 1; y <= 2; y++) for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
-            if (Math.abs(x) == 3 || Math.abs(z) == 3) set(level, o, x, y, z, Blocks.COBBLESTONE);
-        }
-        for (int y = 1; y <= 2; y++) set(level, o, 0, y, -3, Blocks.AIR);
-        // four sails
-        set(level, o, 0, 8, -3, Blocks.STRIPPED_SPRUCE_LOG);
-        set(level, o, 0, 8, -4, Blocks.STRIPPED_SPRUCE_LOG);
-        for (int sx : new int[] {-1, 1}) for (int sy : new int[] {-1, 1}) {
-            for (int i = 1; i <= 5; i++) {
-                set(level, o, sx * i, 8 + sy * i, -4, Blocks.SPRUCE_PLANKS);
-                if (i > 1 && 8 + sy * i > 2) set(level, o, sx * i, 8 + sy * (i - 1), -4, sail);
-            }
-        }
-        set(level, o, -1, 1, 1, own("zhorna"));
-        set(level, o, 1, 1, 1, own("zhorna"));
-        set(level, o, 0, 1, 2, own("kahanets").setValue(BlockStateProperties.LIT, true));
+        if (!prepare(level, o, -8, 8, -6, 5)) return false;
+        Plans.place(new Khata.Plan(level, o, Rotation.NONE), "mlyn");
         person(level, o.offset(0, 1, 0), "kozaky.melnyk", null, null);
         return true;
     }

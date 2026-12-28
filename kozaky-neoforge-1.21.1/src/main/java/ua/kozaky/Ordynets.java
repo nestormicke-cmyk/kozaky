@@ -80,6 +80,9 @@ public class Ordynets extends Monster implements RangedAttackMob {
             event.put(Chumak.TYPE.get(), net.minecraft.world.entity.Mob.createMobAttributes()
                     .add(Attributes.MAX_HEALTH, 30).add(Attributes.ATTACK_DAMAGE, 5).add(Attributes.MOVEMENT_SPEED, 0.5)
                     .add(Attributes.FOLLOW_RANGE, 48).build());
+            event.put(Moskovyt.TYPE.get(), Monster.createMonsterAttributes()
+                    .add(Attributes.MAX_HEALTH, 36).add(Attributes.MOVEMENT_SPEED, 0.25)
+                    .add(Attributes.ATTACK_DAMAGE, 5).add(Attributes.FOLLOW_RANGE, 40).build());
             event.put(TYPE.get(), Monster.createMonsterAttributes()
                     .add(Attributes.MAX_HEALTH, 30).add(Attributes.MOVEMENT_SPEED, 0.28)
                     .add(Attributes.ATTACK_DAMAGE, 4).add(Attributes.FOLLOW_RANGE, 40).build());

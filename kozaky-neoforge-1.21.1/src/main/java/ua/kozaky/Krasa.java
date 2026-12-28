@@ -76,62 +76,16 @@ public class Krasa {
 
     /** The wooden church with three tops; the door looks north. */
     static void church(WorldGenLevel level, BlockPos at) {
-        Khata.Plan p = new Khata.Plan(level, at, Rotation.NONE);
-        for (int x = -11; x <= 11; x++) for (int z = -7; z <= 7; z++) p.put(x, 0, z, Blocks.COBBLESTONE);
-        int[][] parts = {{0, 5, 8}, {-7, 3, 6}, {7, 3, 6}};
-        for (int[] part : parts) {
-            int cx = part[0], r = part[1], h = part[2];
-            for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
-                p.put(cx + x, 0, z, Blocks.SPRUCE_PLANKS);
-                for (int y = 1; y <= h; y++) p.put(cx + x, y, z, Blocks.AIR);
-            }
-            walls(p, cx, 0, r, r, 1, h, Blocks.OAK_PLANKS, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.YELLOW_STAINED_GLASS);
-            roof(p, cx, 0, r, r, h + 1, Dakh.GONT, 3);
-            dome(p, cx, 0, h + 4, r - 2);
-        }
-        for (int y = 1; y <= 4; y++) {
-            for (int z = -1; z <= 1; z++) {
-                for (int x : new int[] {-5, -4, 4, 5}) p.put(x, y, z, Blocks.AIR);
-            }
-            if (y <= 3) p.put(0, y, -5, Blocks.AIR);
-        }
-        // porch
-        for (int x : new int[] {-2, 2}) for (int y = 1; y <= 3; y++) p.put(x, y, -7, Blocks.DARK_OAK_FENCE);
-        roof(p, 0, -6, 2, 0, 4, Dakh.GONT, 2);
-        p.put(0, 3, -6, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
-        for (int x = -3; x <= 3; x += 6) for (int z = -2; z <= 2; z += 2) p.put(x, 1, z, stair(Blocks.SPRUCE_STAIRS, Direction.NORTH));
-        for (int x : new int[] {-2, 2}) p.put(x, 1, 3, Khata.own("kahanets").defaultBlockState().setValue(BlockStateProperties.LIT, true));
-        p.put(0, 1, 3, Blocks.LECTERN);
+        Plans.place(new Khata.Plan(level, at, Rotation.NONE), "church");
     }
 
     // a long white barrack with pillars under a thick roof
     private static void kurin(WorldGenLevel level, BlockPos at, Rotation turn) {
-        Khata.Plan p = new Khata.Plan(level, at, turn);
-        Dakh.Roof roofing = level.getRandom().nextInt(3) == 0 ? Dakh.GONT : Dakh.STRIKHA;
-        for (int x = -6; x <= 6; x++) for (int z = -3; z <= 3; z++) p.put(x, 0, z, Blocks.SPRUCE_PLANKS);
-        walls(p, 0, 0, 6, 3, 1, 3, Blocks.CALCITE, Blocks.STRIPPED_OAK_LOG, Blocks.GLASS_PANE);
-        roof(p, 0, 0, 6, 3, 4, roofing, 9);
-        p.put(0, 1, -3, Blocks.AIR);
-        p.put(0, 2, -3, Blocks.AIR);
-        for (int x = -5; x <= 5; x += 2) p.put(x, 1, 2, Khata.own("lava"));
-        p.put(0, 1, 2, Khata.own("kahanets").defaultBlockState().setValue(BlockStateProperties.LIT, true));
-        p.put(-5, 1, -2, Khata.own("bochka"));
-        p.put(5, 1, -2, Khata.own("skrynia"));
+        Plans.place(new Khata.Plan(level, at, turn), "kurin");
     }
 
     private static void gateTower(WorldGenLevel level, BlockPos at) {
-        Khata.Plan p = new Khata.Plan(level, at, Rotation.NONE);
-        for (int x : new int[] {-4, -3, 3, 4}) for (int z = -2; z <= 2; z++) for (int y = 1; y <= 4; y++) p.put(x, y, z, Blocks.COBBLESTONE);
-        for (int x = -4; x <= 4; x++) for (int z = -2; z <= 2; z++) p.put(x, 5, z, Blocks.DARK_OAK_PLANKS);
-        walls(p, 0, 0, 4, 2, 6, 8, Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.AIR);
-        for (int x = -5; x <= 5; x++) for (int z = -3; z <= 3; z++) p.put(x, 9, z, Blocks.DARK_OAK_PLANKS);
-        walls(p, 0, 0, 5, 3, 10, 11, Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_SPRUCE_LOG, Blocks.AIR);
-        int top = roof(p, 0, 0, 5, 3, 12, Dakh.GONT, 8);
-        for (int x : new int[] {-2, 2}) {
-            for (int y = 1; y <= 4; y++) p.put(x, top + y, 0, Blocks.OAK_FENCE);
-            for (int d = 1; d <= 3; d++) p.put(x + d, top + 4, 0, d % 2 == 1 ? Blocks.RED_WOOL : Blocks.WHITE_WOOL);
-        }
-        for (int x : new int[] {-2, 2}) p.put(x, 4, -2, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+        Plans.place(new Khata.Plan(level, at, Rotation.NONE), "gate");
     }
 
     private static boolean natural(BlockState state) { return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND); }

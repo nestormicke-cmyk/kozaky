@@ -58,6 +58,9 @@ public class Visitors {
             ServerPlayer player = context.getSource().getPlayerOrException();
             int fame = Stosunky.fame(player);
             player.displayClientMessage(Component.translatable("kozaky.fame", fame, Stosunky.rank(fame)), false);
+            player.displayClientMessage(Component.translatable("kozaky.benefits",
+                    Math.round(Stosunky.discount(player) * 100), Stosunky.squad(player)), false);
+            player.displayClientMessage(Component.translatable("kozaky.ranks"), false);
             return 1;
         }));
         event.getDispatcher().register(Commands.literal("kozaky").requires(source -> source.hasPermission(2))
@@ -97,7 +100,12 @@ public class Visitors {
                     }
                     return 1;
                 }))
-                .then(Commands.literal("orda").executes(Visitors::callOrda)));
+                .then(Commands.literal("orda").executes(Visitors::callOrda))
+                .then(Commands.literal("moskovity").executes(context -> {
+                    ServerPlayer player = context.getSource().getPlayerOrException();
+                    Orda.raid(player.serverLevel(), player, true);
+                    return 1;
+                })));
     }
 
     private static int callChumaks(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
@@ -108,7 +116,7 @@ public class Visitors {
 
     private static int callOrda(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        Orda.raid(player.serverLevel(), player);
+        Orda.raid(player.serverLevel(), player, false);
         return 1;
     }
 }

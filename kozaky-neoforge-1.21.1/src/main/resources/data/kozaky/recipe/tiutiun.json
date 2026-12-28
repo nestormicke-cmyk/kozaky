@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "LL",
+  "LL"
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:large_fern"
+  }
+ },
+ "result": {
+  "id": "kozaky:tiutiun",
+  "count": 2
+ }
+}

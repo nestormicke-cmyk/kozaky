@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "N N",
+  "NNN",
+  "NNN"
+ ],
+ "key": {
+  "N": {
+   "item": "minecraft:chain"
+  }
+ },
+ "result": {
+  "id": "kozaky:kolchuha",
+  "count": 1
+ }
+}

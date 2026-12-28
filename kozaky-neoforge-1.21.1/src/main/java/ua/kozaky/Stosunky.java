@@ -43,6 +43,36 @@ public class Stosunky {
         int before = fame(player);
         data(player).putInt("kozaky_fame", Math.max(-100, Math.min(500, before + change)));
         player.displayClientMessage(Component.translatable("kozaky.fame", fame(player), rank(fame(player))), true);
+        reward(player);
+    }
+
+    static float discount(Player player) {
+        int fame = fame(player);
+        return fame >= 150 ? 0.4F : fame >= 60 ? 0.25F : fame >= 20 ? 0.1F : 0;
+    }
+
+    static int squad(Player player) {
+        int fame = fame(player);
+        return fame >= 150 ? 10 : fame >= 60 ? 5 : fame >= 20 ? 2 : 0;
+    }
+
+    // a present for each new rank, only once
+    private static void reward(Player player) {
+        CompoundTag data = data(player);
+        int rank = data.getInt("kozaky_rank");
+        int[] needed = {20, 60, 150};
+        while (rank < 3 && fame(player) >= needed[rank]) {
+            var gifts = rank == 0 ? new net.minecraft.world.item.Item[] {Kozaky.SHABLIA.get(), Kozaky.SHAROVARY.get(), Kozaky.BUNCHUK.get()}
+                    : rank == 1 ? new net.minecraft.world.item.Item[] {Kozaky.PERNACH.get(), Kozaky.OTAMAN_SHAPKA.get()}
+                    : new net.minecraft.world.item.Item[] {Kozaky.BULAVA.get(), Kozaky.OTAMAN_ZHUPAN.get()};
+            for (var gift : gifts) {
+                ItemStack stack = new ItemStack(gift);
+                if (!player.getInventory().add(stack)) player.drop(stack, false);
+            }
+            rank++;
+            data.putInt("kozaky_rank", rank);
+            player.displayClientMessage(Component.translatable("kozaky.rankup." + rank), false);
+        }
     }
 
     static void arm(Mob mob, RandomSource random) {
@@ -64,6 +94,11 @@ public class Stosunky {
     static void hurt(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         if (victim.level().isClientSide || !(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
+        if (attacker instanceof Player commander && !(victim instanceof Chumak)) {
+            for (Chumak friend : victim.level().getEntitiesOfClass(Chumak.class, commander.getBoundingBox().inflate(32))) {
+                if (friend.leader() == commander) friend.setTarget(victim);
+            }
+        }
         if (victim instanceof Chumak) {
             if (attacker instanceof Player player) {
                 add(player, -3);

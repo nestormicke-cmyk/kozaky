@@ -37,7 +37,15 @@ public class Toy extends Item implements ICurioItem {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (level instanceof ServerLevel server) exhale(server, entity, 18);
-        if (entity instanceof Player player) player.getCooldowns().addCooldown(this, 60);
+        if (entity instanceof Player player) {
+            player.getCooldowns().addCooldown(this, 60);
+            // with tobacco in the pockets the smoke also restores strength
+            int slot = player.getInventory().findSlotMatchingItem(new ItemStack(Kozaky.TIUTIUN.get()));
+            if (!level.isClientSide && slot >= 0) {
+                player.getInventory().getItem(slot).shrink(1);
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 160, 0));
+            }
+        }
         return stack;
     }
 

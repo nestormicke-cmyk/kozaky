@@ -27,6 +27,13 @@ public class Chumak extends WanderingTrader implements net.minecraft.world.entit
 
     public Chumak(EntityType<? extends Chumak> type, Level level) { super(type, level); }
 
+    private int nextWalkHome;
+
+    Player leader() {
+        var data = getPersistentData();
+        return data.hasUUID("kozaky_leader") ? level().getPlayerByUUID(data.getUUID("kozaky_leader")) : null;
+    }
+
     private boolean armed() { return !getMainHandItem().isEmpty(); }
 
     private boolean gunner() { return getMainHandItem().is(Kozaky.MUSHKET.get()) || getMainHandItem().is(Kozaky.PISTOL.get()); }
@@ -36,7 +43,7 @@ public class Chumak extends WanderingTrader implements net.minecraft.world.entit
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
         goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
-        goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        goalSelector.addGoal(1, new Dveri(this));
         if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation ground) ground.setCanOpenDoors(true);
         // the unarmed and the badly wounded run from raiders
         goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Ordynets.class, 14.0F, 0.7, 0.85) {
@@ -64,11 +71,13 @@ public class Chumak extends WanderingTrader implements net.minecraft.world.entit
             public boolean canUse() {
                 BlockPos home = home();
                 double radius = level().isNight() ? 2.5 : 9;
-                return getTarget() == null && home != null && !home.closerToCenterThan(position(), radius);
+                return tickCount >= nextWalkHome && leader() == null && getTarget() == null && home != null
+                        && !home.closerToCenterThan(position(), radius);
             }
 
             @Override
             public void start() {
+                nextWalkHome = tickCount + 200;
                 BlockPos home = home();
                 getNavigation().moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0.55);
             }
@@ -76,7 +85,30 @@ public class Chumak extends WanderingTrader implements net.minecraft.world.entit
             @Override
             public boolean canContinueToUse() { return getTarget() == null && !getNavigation().isDone(); }
         });
-        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.45));
+        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.45, 0.001F) {
+            @Override
+            public boolean canUse() {
+                return leader() == null && !(level().isNight() && getPersistentData().contains("kozaky_home")) && super.canUse();
+            }
+        });
+        // cossacks called with the bunchuk walk with their commander
+        goalSelector.addGoal(5, new Goal() {
+            { setFlags(java.util.EnumSet.of(Goal.Flag.MOVE)); }
+
+            @Override
+            public boolean canUse() {
+                Player leader = leader();
+                return getTarget() == null && leader != null && distanceToSqr(leader) > 25;
+            }
+
+            @Override
+            public void tick() {
+                Player leader = leader();
+                if (leader == null || tickCount % 10 != 0) return;
+                if (distanceToSqr(leader) > 900) moveTo(leader.getX(), leader.getY(), leader.getZ());
+                else getNavigation().moveTo(leader, 0.8);
+            }
+        });
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal(this));
@@ -123,6 +155,13 @@ public class Chumak extends WanderingTrader implements net.minecraft.world.entit
             if (!level().isClientSide && hand == net.minecraft.world.InteractionHand.MAIN_HAND) Quests.talk(player);
             return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
         }
+        if (!level().isClientSide) {
+            float discount = Stosunky.discount(player);
+            for (MerchantOffer offer : getOffers()) {
+                var cost = offer.getBaseCostA();
+                offer.setSpecialPriceDiff(cost.is(Kozaky.DUKAT.get()) ? -Math.round(cost.getCount() * discount) : 0);
+            }
+        }
         return super.mobInteract(player, hand);
     }
 
@@ -130,6 +169,18 @@ public class Chumak extends WanderingTrader implements net.minecraft.world.entit
 
     private static java.util.List<Good> goods() {
         return java.util.List.of(
+            new Good(14, () -> new ItemStack(Kozaky.LUK.get(), 1)),
+            new Good(3, () -> new ItemStack(Kozaky.SULYTSIA.get(), 4)),
+            new Good(16, () -> new ItemStack(Kozaky.KALKAN.get(), 1)),
+            new Good(20, () -> new ItemStack(Kozaky.POPONA.get(), 1)),
+            new Good(6, () -> new ItemStack(Kozaky.ZIRKA.get(), 1)),
+            new Good(2, () -> new ItemStack(Kozaky.TIUTIUN.get(), 4)),
+            new Good(1, () -> new ItemStack(Kozaky.SUKHARI.get(), 6)),
+            new Good(4, () -> new ItemStack(Kozaky.ZILLIA.get(), 1)),
+            new Good(24, () -> new ItemStack(Kozaky.YATAGAN.get(), 1)),
+            new Good(28, () -> new ItemStack(Kozaky.CHEKAN.get(), 1)),
+            new Good(10, () -> new ItemStack(Kozaky.KAZNA.get(), 1)),
+            new Good(10, () -> new ItemStack(Kozaky.TALER.get(), 1)),
             new Good(2, () -> new ItemStack(Kozaky.SIL.get(), 4)),
             new Good(2, () -> new ItemStack(Kozaky.TARANYA.get(), 3)),
             new Good(2, () -> new ItemStack(Kozaky.SALO.get(), 3)),

@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  " F ",
+  " B "
+ ],
+ "key": {
+  "F": {
+   "item": "minecraft:fern"
+  },
+  "B": {
+   "item": "minecraft:glass_bottle"
+  }
+ },
+ "result": {
+  "id": "kozaky:zillia",
+  "count": 1
+ }
+}

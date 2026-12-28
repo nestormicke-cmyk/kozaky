@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "W  ",
+  "WGW",
+  "W W"
+ ],
+ "key": {
+  "W": {
+   "item": "minecraft:red_wool"
+  },
+  "G": {
+   "item": "minecraft:gold_ingot"
+  }
+ },
+ "result": {
+  "id": "kozaky:popona",
+  "count": 1
+ }
+}

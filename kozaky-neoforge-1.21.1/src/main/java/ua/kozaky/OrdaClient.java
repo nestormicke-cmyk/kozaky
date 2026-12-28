@@ -27,6 +27,25 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public class OrdaClient {
     static final ModelLayerLocation ORDA = layer("ordynets");
     static final ModelLayerLocation CHUMAK = layer("chumak");
+    static final ModelLayerLocation MOSK = layer("moskovyt");
+
+    @SubscribeEvent
+    static void moskLayer(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(MOSK, () -> {
+            MeshDefinition mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
+            var head = mesh.getRoot().getChild("head");
+            add(head, "band", 64, 0, -4.5F, -9.5F, -4.5F, 9, 3, 9);
+            add(head, "cap", 64, 16, -3.5F, -13.5F, -3.5F, 7, 4, 7);
+            add(mesh.getRoot().getChild("body"), "skirt", 64, 32, -4.5F, 10, -2.5F, 9, 7, 5);
+            return LayerDefinition.create(mesh, 128, 64);
+        });
+    }
+
+    @SubscribeEvent
+    static void moskRenderer(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(Moskovyt.TYPE.get(), context ->
+                new Dressed<>(context, new HumanoidModel<Moskovyt>(context.bakeLayer(MOSK)), "moskovyt", 3));
+    }
 
     private static ModelLayerLocation layer(String name) {
         return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Kozaky.ID, name), "main");

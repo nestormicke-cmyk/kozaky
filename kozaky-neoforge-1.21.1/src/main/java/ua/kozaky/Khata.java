@@ -112,97 +112,9 @@ public class Khata {
         p.level(8);
         RandomSource random = level.getRandom();
 
-        Block wall = find("mazanka", "mazankablock", Blocks.CALCITE);
-        String colour = pick(random, List.of("lightblue", "yellow", "red", "blue", "green", "cyan", "orange", "pink"));
-        Block corner = random.nextBoolean() ? find("mazanka", colour + "mazankablock", Blocks.STRIPPED_OAK_LOG) : wall;
-        Dakh.Roof roofing = random.nextInt(10) < 7 ? Dakh.STRIKHA : Dakh.OCHERET;
-        Block stairs = roofing.stairs().get();
-        Block slab = roofing.slab().get();
-        Block window = find("mazanka", "smallwindow", Blocks.GLASS_PANE);
-        Block shutter = pick(random, List.of(Blocks.WARPED_TRAPDOOR, Blocks.OAK_TRAPDOOR, Blocks.SPRUCE_TRAPDOOR, Blocks.MANGROVE_TRAPDOOR));
-        Block door = pick(random, List.of(Blocks.SPRUCE_DOOR, Blocks.OAK_DOOR, Blocks.DARK_OAK_DOOR, Blocks.MANGROVE_DOOR));
-        Block floor = pick(random, List.of(Blocks.SPRUCE_PLANKS, Blocks.OAK_PLANKS, Blocks.PACKED_MUD));
-        Block base = pick(random, List.of(Blocks.MUD_BRICK_SLAB, Blocks.BRICK_SLAB, Blocks.SMOOTH_SANDSTONE_SLAB));
-        boolean porch = random.nextInt(3) != 0;
-
-        // walls, floor, ceiling
-        for (int x = -5; x <= 5; x++) for (int z = -3; z <= 4; z++) {
-            boolean edgeX = Math.abs(x) == 5, edgeZ = z == -3 || z == 4;
-            p.put(x, 0, z, edgeX || edgeZ ? Blocks.MUD_BRICKS : floor);
-            for (int y = 1; y <= 3; y++) {
-                p.put(x, y, z, edgeX && edgeZ ? corner.defaultBlockState()
-                        : edgeX || edgeZ ? wall.defaultBlockState() : Blocks.AIR.defaultBlockState());
-            }
-            p.put(x, 4, z, Blocks.SPRUCE_PLANKS);
-        }
-        for (int x : new int[] {-2, 2}) for (int y = 1; y <= 3; y++) {
-            p.put(x, y, -3, Blocks.STRIPPED_DARK_OAK_LOG);
-            p.put(x, y, 4, Blocks.STRIPPED_DARK_OAK_LOG);
-        }
-        // the earth bench around the house (pryzba)
-        for (int x = -6; x <= 6; x++) {
-            if (Math.abs(x) > 1) p.put(x, 1, -4, base);
-            p.put(x, 1, 5, base);
-        }
-        for (int z = -3; z <= 4; z++) {
-            p.put(-6, 1, z, base);
-            p.put(6, 1, z, base);
-        }
-        // a fringe of eaves all around
-        for (int x = -7; x <= 7; x++) {
-            p.put(x, 4, -5, slab);
-            p.put(x, 4, 6, slab);
-        }
-        for (int z = -4; z <= 5; z++) {
-            p.put(-7, 4, z, slab);
-            p.put(7, 4, z, slab);
-        }
-        // hip roof with wide eaves
-        for (int k = 0; k <= 4; k++) {
-            int x0 = -6 + k, x1 = 6 - k, z0 = -4 + k, z1 = 5 - k, y = 4 + k;
-            for (int x = x0 + 1; x < x1; x++) {
-                p.put(x, y, z0, turned(stairs, Direction.SOUTH));
-                p.put(x, y, z1, turned(stairs, Direction.NORTH));
-            }
-            for (int z = z0 + 1; z < z1; z++) {
-                p.put(x0, y, z, turned(stairs, Direction.EAST));
-                p.put(x1, y, z, turned(stairs, Direction.WEST));
-            }
-            var shape = BlockStateProperties.STAIRS_SHAPE;
-            p.put(x0, y, z0, with(turned(stairs, Direction.SOUTH), shape, StairsShape.OUTER_LEFT));
-            p.put(x1, y, z0, with(turned(stairs, Direction.SOUTH), shape, StairsShape.OUTER_RIGHT));
-            p.put(x0, y, z1, with(turned(stairs, Direction.NORTH), shape, StairsShape.OUTER_RIGHT));
-            p.put(x1, y, z1, with(turned(stairs, Direction.NORTH), shape, StairsShape.OUTER_LEFT));
-        }
-        for (int x = -1; x <= 1; x++) for (int z = 0; z <= 1; z++) p.put(x, 9, z, roofing.block().get());
-        for (int x = -1; x <= 1; x++) p.put(x, 10, 0, slab);
-        // chimney
-        int chimney = random.nextBoolean() ? 3 : -3;
-        for (int y = 5; y <= 9; y++) p.put(chimney, y, 2, Blocks.BRICKS);
-        p.put(chimney, 10, 2, Blocks.BRICK_WALL);
-        p.put(chimney, 11, 2, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.SIGNAL_FIRE, false));
-        // windows with shutters
-        for (int x : new int[] {-3, 3}) {
-            p.put(x, 2, -3, sides(window.defaultBlockState(), false, true, false, true));
-            p.put(x, 2, 4, sides(window.defaultBlockState(), false, true, false, true));
-            for (int d : new int[] {-1, 1}) {
-                p.put(x + d, 2, -4, turned(shutter, Direction.NORTH).setValue(BlockStateProperties.OPEN, true));
-            }
-        }
-        for (int x : new int[] {-5, 5}) p.put(x, 2, 0, sides(window.defaultBlockState(), true, false, true, false));
-        BlockState leaf = turned(door, Direction.SOUTH);
-        p.put(0, 1, -3, leaf.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.LOWER));
-        p.put(0, 2, -3, leaf.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
-        if (porch) {
-            for (int y = 1; y <= 3; y++) {
-                p.put(-2, y, -6, Blocks.OAK_FENCE);
-                p.put(2, y, -6, Blocks.OAK_FENCE);
-            }
-            for (int x = -2; x <= 2; x++) for (int z = -6; z <= -5; z++) p.put(x, 4, z, slab);
-            p.put(0, 3, -5, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
-        }
+        Plans.place(p, "mazanka_" + random.nextInt(6));
         interior(p, random);
-        yard(p, random);
+        for (int n = random.nextInt(4); n > 0; n--) animal(p, EntityType.CHICKEN, -7, -4 + n);
         return true;
     }
 
@@ -247,10 +159,7 @@ public class Khata {
     }
 
     private static void fillChest(Torba.Store chest, RandomSource random) {
-        List<ItemStack> loot = List.of(new ItemStack(Kozaky.DUKAT.get(), 1 + random.nextInt(5)), new ItemStack(Kozaky.SIL.get(), 3),
-                new ItemStack(Kozaky.TARANYA.get(), 2), new ItemStack(Kozaky.SALO.get()), new ItemStack(Kozaky.KHREST.get()),
-                new ItemStack(Kozaky.NAMYSTO.get()), new ItemStack(Kozaky.LIULKA.get()), new ItemStack(Kozaky.KULI.get(), 6));
-        for (int i = 0; i < 3; i++) chest.setItem(random.nextInt(27), pick(random, loot).copy());
+        Skarby.fill(chest, random);
     }
 
     private static void yard(Plan p, RandomSource random) {
@@ -342,30 +251,14 @@ public class Khata {
     }
 
     static void well(Plan p, int x, int z) {
-        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-            if (dx != 0 || dz != 0) p.put(x + dx, 1, z + dz, Blocks.STRIPPED_OAK_LOG);
-        }
-        p.put(x, 0, z, Blocks.WATER);
-        p.fill(x + 3, 1, z, x + 3, 4, z, Blocks.OAK_LOG.defaultBlockState());
-        p.fill(x, 5, z, x + 4, 5, z, sides(Blocks.OAK_FENCE.defaultBlockState(), false, true, false, true));
-        p.put(x, 4, z, Blocks.CHAIN);
-        p.put(x, 3, z, Blocks.CHAIN);
+        Plans.place(new Plan(p.level(), p.at(x, 0, z), p.turn()), "well");
     }
 
     static void stable(Plan p, RandomSource random) {
-        for (int x : new int[] {-5, 0, 5}) for (int z : new int[] {0, 5}) p.fill(x, 1, z, x, 3, z, Blocks.OAK_LOG.defaultBlockState());
-        for (int x = -6; x <= 6; x++) {
-            for (int z = -1; z <= 6; z++) p.put(x, z < 1 || z > 4 ? 4 : 5, z, Blocks.SPRUCE_SLAB);
-            if (Math.abs(x) <= 5) p.put(x, 1, 5, sides(Blocks.OAK_FENCE.defaultBlockState(), false, x < 5, false, x > -5));
-        }
-        p.fill(-4, 1, 4, -3, 1, 4, Blocks.HAY_BLOCK.defaultBlockState());
-        p.put(3, 1, 4, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
-        for (int x = -6; x <= 6; x++) {
-            if (Math.abs(x) > 1) p.put(x, 1, -6, sides(Blocks.OAK_FENCE.defaultBlockState(), false, x < 6 && x != -2, false, x > -6 && x != 2));
-        }
-        animal(p, EntityType.HORSE, -2, 2);
+        Plans.place(p, "stable");
+        animal(p, EntityType.HORSE, -4, 2);
         animal(p, EntityType.HORSE, 2, 2);
-        animal(p, random.nextBoolean() ? EntityType.COW : EntityType.PIG, 0, -2);
+        animal(p, random.nextBoolean() ? EntityType.COW : EntityType.PIG, 0, -3);
     }
 
     static void field(Plan p, RandomSource random) {

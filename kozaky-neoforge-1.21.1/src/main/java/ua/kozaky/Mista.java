@@ -99,14 +99,9 @@ public class Mista {
         p.put(-4, 1, 4, Khata.own("viz"));
         // market stalls in bigger places
         if (size > 1) {
-            for (int x : new int[] {-7, 4}) {
-                Block cloth = x < 0 ? Blocks.RED_WOOL : Blocks.YELLOW_WOOL;
-                for (int dx : new int[] {0, 3}) p.fill(x + dx, 1, 6, x + dx, 2, 6, Blocks.OAK_FENCE.defaultBlockState());
-                for (int dx = 0; dx <= 3; dx++) for (int z = 5; z <= 7; z++) p.put(x + dx, 3, z, dx % 2 == 0 ? cloth : Blocks.WHITE_WOOL);
-                p.put(x + 1, 1, 6, Khata.own("bochka"));
-                p.put(x + 2, 1, 6, Khata.own("stil"));
-                p.put(x + 2, 2, 6, Khata.own(x < 0 ? "salo" : "palianytsia"));
-                Khata.villager(p, x + 1, 7);
+            for (int x : new int[] {-6, 6}) {
+                Plans.place(new Khata.Plan(p.level(), p.at(x, 0, 6), Rotation.NONE), "stall_" + random.nextInt(3));
+                Khata.villager(p, x, 7);
             }
         }
         for (int i = 0; i < size + 1; i++) Khata.villager(p, -2 + i, -2);

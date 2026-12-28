@@ -10,6 +10,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /** More clothes. */
 public class Odiah {
+    static net.neoforged.neoforge.registries.DeferredItem<ArmorItem> misiurka;
+
     static void register() {
         piece("svytka", "svytka", ArmorItem.Type.CHESTPLATE, 5);
         piece("zhupan_zelenyi", "zhupan_zelenyi", ArmorItem.Type.CHESTPLATE, 5);
@@ -19,6 +21,8 @@ public class Odiah {
         piece("postoly", "postoly", ArmorItem.Type.BOOTS, 1);
         piece("shapka_sira", "shapka_sira", ArmorItem.Type.HELMET, 2);
         piece("shapka_bila", "shapka_bila", ArmorItem.Type.HELMET, 2);
+        piece("kolchuha", "kolchuha", ArmorItem.Type.CHESTPLATE, 7);
+        piece("misiurka", "misiurka", ArmorItem.Type.HELMET, 3);
         piece("vyshyvanka", "vyshyvanka", ArmorItem.Type.CHESTPLATE, 3);
         piece("kontush", "kontush", ArmorItem.Type.CHESTPLATE, 6);
         piece("kozhukh", "kozhukh", ArmorItem.Type.CHESTPLATE, 5);
@@ -31,6 +35,7 @@ public class Odiah {
         DeferredHolder<ArmorMaterial, ArmorMaterial> material = Kozaky.MATERIALS.register(look, () -> new ArmorMaterial(
                 Map.of(type, defense), 15, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.LEATHER),
                 List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Kozaky.ID, look))), 0.0F, 0.0F));
-        Kozaky.ITEMS.register(item, () -> new ArmorItem(material, type, new Item.Properties().durability(type.getDurability(15))));
+        var made = Kozaky.ITEMS.register(item, () -> new ArmorItem(material, type, new Item.Properties().durability(type.getDurability(15))));
+        if (item.equals("misiurka")) misiurka = made;
     }
 }

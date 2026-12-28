@@ -71,6 +71,7 @@ public class Kozaky {
                 () -> BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(ID, "palianytsia"))));
         ITEMS.registerSimpleBlockItem("pich", oven);
         brew("zhorna", SoundType.STONE, Block.box(1, 0, 1, 15, 11, 15), () -> Items.WHEAT, "boroshno");
+        brew("sushka", SoundType.WOOD, Block.box(1, 0, 6, 15, 16, 10), () -> Items.COD, "taranya");
         brew("kazan", SoundType.METAL, Block.box(2, 0, 2, 14, 11, 14), () -> Items.PORKCHOP, "kulish");
         var lava = BLOCKS.register("lava", () -> new Bench(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
         ITEMS.registerSimpleBlockItem("lava", lava);
@@ -172,6 +173,36 @@ public class Kozaky {
 
     static final DeferredItem<Item> BOROSHNO = ITEMS.registerSimpleItem("boroshno", new Item.Properties());
 
+    static final DeferredItem<Item> YATAGAN = weapon("yatagan", 4, -2.1F);
+    static final DeferredItem<Item> BERDYSH = weapon("berdysh", 7, -3.2F);
+    static final DeferredItem<Item> CHEKAN = weapon("chekan", 5, -2.8F);
+    static final DeferredItem<Item> TALER = ITEMS.registerSimpleItem("taler", new Item.Properties());
+    static final DeferredItem<Item> TIUTIUN = ITEMS.registerSimpleItem("tiutiun", new Item.Properties());
+    static final DeferredItem<Item> SUKHARI = ITEMS.registerSimpleItem("sukhari", new Item.Properties().food(
+            new FoodProperties.Builder().nutrition(4).saturationModifier(0.5F).fast().build()));
+    static final DeferredItem<Item> ZILLIA = ITEMS.registerSimpleItem("zillia", new Item.Properties().stacksTo(8).food(
+            new FoodProperties.Builder().nutrition(1).saturationModifier(0.1F).alwaysEdible()
+                    .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.REGENERATION, 200, 1), 1.0F).build()));
+    static final DeferredItem<Item> KAZNA = ITEMS.register("kazna", () -> new Kazna(new Item.Properties().stacksTo(16)));
+
+    static final DeferredItem<Item> KALKAN = ITEMS.register("kalkan", () -> new Kalkan(new Item.Properties().durability(400)));
+    static final DeferredItem<Item> LUK = ITEMS.register("luk", () -> new BowItem(new Item.Properties().durability(500)));
+    static final DeferredItem<Item> SULYTSIA = ITEMS.register("sulytsia", () -> new Sulytsia(new Item.Properties().stacksTo(16)));
+    static final DeferredItem<Item> ZIRKA = ITEMS.register("zirka", () -> new Zirka(new Item.Properties().stacksTo(1)));
+    static final DeferredHolder<ArmorMaterial, ArmorMaterial> CLOTH_HORSE = MATERIALS.register("popona", () -> new ArmorMaterial(
+            Map.of(ArmorItem.Type.BODY, 7), 1, SoundEvents.ARMOR_EQUIP_LEATHER, () -> Ingredient.of(Items.RED_WOOL),
+            List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(ID, "popona"))), 0.0F, 0.0F));
+    static final DeferredItem<Item> POPONA = ITEMS.register("popona", () -> new AnimalArmorItem(CLOTH_HORSE,
+            AnimalArmorItem.BodyType.EQUESTRIAN, false, new Item.Properties().stacksTo(1)));
+
+    static {
+        var cannon = Food.BLOCKS.register("harmata", () -> new Harmata(BlockBehaviour.Properties.of().strength(3.0F).sound(SoundType.METAL).noOcclusion()));
+        ITEMS.registerSimpleBlockItem("harmata", cannon);
+        var flag = Food.BLOCKS.register("prapor", () -> new Prapor(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
+        ITEMS.registerSimpleBlockItem("prapor", flag);
+    }
+
     static DeferredItem<Item> dish(String name, int nutrition) {
         var block = Food.register(name, nutrition, 0.7F);
         return ITEMS.register(name, () -> new ItemNameBlockItem(block.get(), new Item.Properties().stacksTo(16)
@@ -221,6 +252,7 @@ public class Kozaky {
         Torba.ENTITIES.register(bus);
         Sounds.ALL.register(bus);
         Chumak.TYPE.getId();
+        Moskovyt.TYPE.getId();
         VizCart.TYPE.getId();
         Ordynets.TYPES.register(bus);
         ITEMS.register(bus);

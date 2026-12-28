@@ -20,6 +20,26 @@ public class Bunchuk extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide) {
+            int limit = Stosunky.squad(player), count = 0;
+            for (Chumak cossack : level.getEntitiesOfClass(Chumak.class, player.getBoundingBox().inflate(24))) {
+                var data = cossack.getPersistentData();
+                boolean mine = cossack.leader() == player;
+                if (player.isShiftKeyDown()) {
+                    // dismissed: they settle where they stand
+                    if (mine) {
+                        data.remove("kozaky_leader");
+                        data.putLong("kozaky_home", cossack.blockPosition().asLong());
+                    }
+                } else if (mine) {
+                    count++;
+                } else if (count < limit && data.contains("kozaky_home") && !data.hasUUID("kozaky_leader")
+                        && !cossack.getTags().contains("kozaky_captive")) {
+                    data.putUUID("kozaky_leader", player.getUUID());
+                    count++;
+                }
+            }
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    player.isShiftKeyDown() ? "kozaky.squad.dismissed" : limit == 0 ? "kozaky.squad.norank" : "kozaky.squad", count, limit), true);
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.RAID_HORN, SoundSource.PLAYERS, 8.0F, 1.0F);
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(24))) {

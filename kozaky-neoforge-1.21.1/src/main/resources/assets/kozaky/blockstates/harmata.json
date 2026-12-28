@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "kozaky:block/harmata", "y": 0}, "facing=east": {"model": "kozaky:block/harmata", "y": 90}, "facing=south": {"model": "kozaky:block/harmata", "y": 180}, "facing=west": {"model": "kozaky:block/harmata", "y": 270}}}
