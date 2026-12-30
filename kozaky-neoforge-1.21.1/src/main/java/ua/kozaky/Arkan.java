@@ -25,6 +25,9 @@ public class Arkan extends Item {
             var pull = player.position().subtract(target.position()).normalize().scale(1.2);
             target.setDeltaMovement(pull.x, 0.35, pull.z);
             target.hurtMarked = true;
+            if (target instanceof net.minecraft.world.entity.animal.horse.AbstractHorse horse && !horse.isTamed()) {
+                horse.tameWithName(player);
+            }
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 3));
             player.getCooldowns().addCooldown(this, 100);
         }

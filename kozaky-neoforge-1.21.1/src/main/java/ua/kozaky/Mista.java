@@ -40,6 +40,7 @@ public class Mista {
         int reach = size == 1 ? 1 : 2;
         int chance = size == 1 ? 60 : size == 2 ? 65 : 92;
         boolean church = size == 3;
+        boolean inn = size == 2, forge = size == 2;
         for (int i = -reach; i <= reach; i++) for (int j = -reach; j <= reach; j++) {
             if (i == 0 && j == 0) continue;
             // the four neighbours of the square always try to be houses
@@ -59,16 +60,55 @@ public class Mista {
                 });
                 continue;
             }
+            if (inn && near && i == 1) {
+                inn = false;
+                JOBS.add(() -> {
+                    Khata.Plan lot = new Khata.Plan(level, at, Khata.facing(front));
+                    if (!lot.free(7)) return;
+                    lot.level(7);
+                    Plans.place(lot, "kamyanytsia_" + level.getRandom().nextInt(4));
+                    Chumak host = Chumak.TYPE.get().create(level.getLevel());
+                    if (host == null) return;
+                    BlockPos spot = lot.at(0, 1, -1);
+                    host.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0, 0);
+                    host.addTag("kozaky_shynkar");
+                    host.getPersistentData().putLong("kozaky_home", spot.asLong());
+                    host.setCustomName(net.minecraft.network.chat.Component.translatable("kozaky.shynkar"));
+                    host.setCustomNameVisible(true);
+                    host.setPersistenceRequired();
+                    level.addFreshEntity(host);
+                });
+                continue;
+            }
+            if (forge && near && j == 1) {
+                forge = false;
+                JOBS.add(() -> smithy(level, at, front));
+                continue;
+            }
             int roll = near ? 0 : random.nextInt(10);
             JOBS.add(() -> lot(level, at, front, roll));
         }
         JOBS.add(() -> streets(level, center, reach));
+        if (size > 1) {
+            JOBS.add(() -> {
+                Maister.spawn(level, Maister.ZNAKHARKA, center.offset(-6, 1, -3));
+                Maister.spawn(level, Maister.SUDIA, center.offset(6, 1, -3));
+            });
+        }
         // wheat all around
         int away = reach * STEP + 40;
         for (Direction side : new Direction[] {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
             if (size > 1 || random.nextInt(2) == 0) JOBS.add(() -> Krasa.fields(level, center.relative(side, away), 16 + size * 8));
         }
         return true;
+    }
+
+    static void smithy(WorldGenLevel level, BlockPos at, Direction front) {
+        Khata.Plan lot = new Khata.Plan(level, at, Khata.facing(front));
+        if (!lot.free(7) && !Misto.force) return;
+        lot.level(7);
+        Plans.place(lot, "kuznya");
+        Maister.spawn(level, Maister.KOVAL, lot.at(2, 1, -1));
     }
 
     private static void lot(WorldGenLevel level, BlockPos at, Direction front, int roll) {

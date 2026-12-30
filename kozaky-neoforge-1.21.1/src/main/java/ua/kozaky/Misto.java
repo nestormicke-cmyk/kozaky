@@ -15,21 +15,27 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** A walled town and the great Sich on its island. */
 public class Misto {
+    // set by the test commands: build here, whatever the ground is like
+    static boolean force;
+
     private static boolean natural(BlockState state) { return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND); }
 
-    // every fourth column: land below, nothing built above
+    // most of every fourth column must be open land; a few bumps and trees are fine
     private static boolean flat(Khata.Plan p, int size) {
+        if (force) return true;
+        int total = 0, bad = 0;
         for (int x = -size; x <= size; x += 4) for (int z = -size; z <= size; z += 4) {
-            if (!natural(p.get(x, 0, z)) && !Mazanka.vegetation(p.get(x, 0, z))) return false;
-            if (Mazanka.vegetation(p.get(x, -3, z))) return false;
-            for (int y = 2; y <= 8; y++) if (!Mazanka.vegetation(p.get(x, y, z)) && !natural(p.get(x, y, z))) return false;
+            total++;
+            boolean good = !Mazanka.vegetation(p.get(x, -6, z));
+            for (int y = 4; y <= 9 && good; y++) good = Mazanka.vegetation(p.get(x, y, z)) || natural(p.get(x, y, z));
+            if (!good) bad++;
         }
-        return true;
+        return bad * 10 <= total;
     }
 
     private static void clear(Khata.Plan p, int x, int z) {
-        for (int y = -2; y <= -1; y++) if (Mazanka.vegetation(p.get(x, y, z))) p.put(x, y, z, Blocks.DIRT);
-        for (int y = 1; y <= 10; y++) if (!p.get(x, y, z).isAir()) p.put(x, y, z, Blocks.AIR);
+        for (int y = -6; y <= -1; y++) if (Mazanka.vegetation(p.get(x, y, z))) p.put(x, y, z, Blocks.DIRT);
+        for (int y = 1; y <= 14; y++) if (!p.get(x, y, z).isAir()) p.put(x, y, z, Blocks.AIR);
     }
 
     private static void later(WorldGenLevel level, BlockPos center, int x, int z, Direction front, String plan) {
@@ -84,7 +90,13 @@ public class Misto {
         RandomSource random = level.getRandom();
         later(level, center, 0, -26, Direction.SOUTH, "ratusha");
         later(level, center, 0, 26, Direction.NORTH, "church");
-        for (int x : new int[] {-31, -16, 16, 31}) later(level, center, x, -23, Direction.SOUTH, "kamyanytsia_" + random.nextInt(4));
+        for (int x : new int[] {-31, -16, 31}) later(level, center, x, -23, Direction.SOUTH, "kamyanytsia_" + random.nextInt(4));
+        later(level, center, 16, -23, Direction.SOUTH, "kuznya");
+        Mista.JOBS.add(() -> {
+            Maister.spawn(level, Maister.KOVAL, center.offset(14, 1, -22));
+            Maister.spawn(level, Maister.ZNAKHARKA, center.offset(-13, 1, 4));
+            Maister.spawn(level, Maister.SUDIA, center.offset(13, 1, 4));
+        });
         for (int x : new int[] {-33, -20, 20, 33}) later(level, center, x, 23, Direction.NORTH, "kamyanytsia_" + random.nextInt(4));
         for (int z : new int[] {-8, 8}) {
             later(level, center, 24, z, Direction.WEST, "kamyanytsia_" + random.nextInt(4));

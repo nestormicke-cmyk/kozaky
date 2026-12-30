@@ -29,6 +29,20 @@ public class Chumak extends WanderingTrader implements net.minecraft.world.entit
 
     private int nextWalkHome;
 
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> SITTING =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(Chumak.class,
+                    net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+
+    @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SITTING, false);
+    }
+
+    boolean isSitting() { return entityData.get(SITTING); }
+
+    void setSitting(boolean sitting) { entityData.set(SITTING, sitting); }
+
     Player leader() {
         var data = getPersistentData();
         return data.hasUUID("kozaky_leader") ? level().getPlayerByUUID(data.getUUID("kozaky_leader")) : null;
@@ -44,11 +58,13 @@ public class Chumak extends WanderingTrader implements net.minecraft.world.entit
         goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
         goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
         goalSelector.addGoal(1, new Dveri(this));
+        goalSelector.addGoal(2, new Hopak(this));
+        goalSelector.addGoal(4, new Vatra(this));
         if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation ground) ground.setCanOpenDoors(true);
         // the unarmed and the badly wounded run from raiders
         goalSelector.addGoal(2, new AvoidEntityGoal<>(this, Ordynets.class, 14.0F, 0.7, 0.85) {
             @Override
-            public boolean canUse() { return (!armed() || getHealth() < 9) && super.canUse(); }
+            public boolean canUse() { return !getTags().contains("kozaky_rival") && (!armed() || getHealth() < 9) && super.canUse(); }
         });
         goalSelector.addGoal(3, new RangedAttackGoal(this, 0.6, 60, 20.0F) {
             @Override
@@ -56,7 +72,7 @@ public class Chumak extends WanderingTrader implements net.minecraft.world.entit
         });
         goalSelector.addGoal(4, new MeleeAttackGoal(this, 0.75, true) {
             @Override
-            public boolean canUse() { return armed() && !gunner() && super.canUse(); }
+            public boolean canUse() { return (armed() || getTags().contains("kozaky_rival")) && !gunner() && super.canUse(); }
         });
         goalSelector.addGoal(5, new Goal() {
             { setFlags(java.util.EnumSet.of(Goal.Flag.MOVE)); }
@@ -151,6 +167,10 @@ public class Chumak extends WanderingTrader implements net.minecraft.world.entit
             if (!level().isClientSide) player.displayClientMessage(net.minecraft.network.chat.Component.translatable("kozaky.noenemy"), true);
             return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
         }
+        if (player.isShiftKeyDown() && getTags().contains("kozaky_shynkar") && isAlive()) {
+            if (!level().isClientSide && hand == net.minecraft.world.InteractionHand.MAIN_HAND) Zhyttia.rumour(player);
+            return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (player.isShiftKeyDown() && isAlive()) {
             if (!level().isClientSide && hand == net.minecraft.world.InteractionHand.MAIN_HAND) Quests.talk(player);
             return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
@@ -227,8 +247,24 @@ public class Chumak extends WanderingTrader implements net.minecraft.world.entit
             new Good(40, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "plan")))));
     }
 
+    private void charm(int price, String name) {
+        Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Kozaky.ID, name));
+        getOffers().add(new MerchantOffer(new ItemCost(Kozaky.DUKAT.get(), price), new ItemStack(item), 16, 1, 0.0F));
+    }
+
     @Override
     protected void updateTrades() {
+        if (getTags().contains("kozaky_vidun")) {
+            charm(25, "obereh_kuli");
+            charm(20, "obereh_bii");
+            charm(15, "obereh_kin");
+            return;
+        }
+        if (getTags().contains("kozaky_shynkar")) {
+            for (String drink : new String[] {"horilka", "medovukha", "pyvo", "nalyvka", "kvas", "kosti"}) charm(2, drink);
+            return;
+        }
         // villagers live at home and sell only what a farm makes
         boolean villager = getPersistentData().contains("kozaky_home");
         var pool = new java.util.ArrayList<Good>(villager ? java.util.List.of(

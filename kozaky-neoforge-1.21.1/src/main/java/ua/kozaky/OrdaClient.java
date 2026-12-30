@@ -108,6 +108,7 @@ public class OrdaClient {
 
         @Override
         public void setupAnim(Chumak e, float swing, float amount, float age, float yaw, float pitch) {
+            riding = e.isSitting();
             super.setupAnim(e, swing, amount, age, yaw, pitch);
             int hat = pick(e, 8, 3);
             head.getChild("brim").visible = hat == 0;
@@ -170,6 +171,25 @@ public class OrdaClient {
         public ResourceLocation getTextureLocation(Garmata cannon) { return InventoryMenu.BLOCK_ATLAS; }
     }
 
+    static class BoatModel extends EntityRenderer<Chaika> {
+        BoatModel(EntityRendererProvider.Context context) { super(context); }
+
+        @Override
+        public void render(Chaika boat, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffer, int light) {
+            var block = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(Kozaky.ID, "chaika_model"));
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
+            pose.scale(1.5F, 1.5F, 1.5F);
+            pose.translate(-0.5F, -0.1F, -0.5F);
+            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(block.defaultBlockState(), pose, buffer, light,
+                    OverlayTexture.NO_OVERLAY);
+            pose.popPose();
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Chaika boat) { return InventoryMenu.BLOCK_ATLAS; }
+    }
+
     static class CartRenderer extends EntityRenderer<VizCart> {
         CartRenderer(EntityRendererProvider.Context context) { super(context); }
 
@@ -194,9 +214,26 @@ public class OrdaClient {
         event.registerEntityRenderer(Ordynets.TYPE.get(), context ->
                 new Dressed<>(context, new OrdaModel(context.bakeLayer(ORDA)), "ordynets", 5));
         event.registerEntityRenderer(Chumak.TYPE.get(), context ->
-                new Dressed<>(context, new ChumakModel(context.bakeLayer(CHUMAK)), "chumak", 6));
+                new Dressed<Chumak>(context, new ChumakModel(context.bakeLayer(CHUMAK)), "chumak", 6) {
+                    // sitting lowers the body to the ground
+                    @Override
+                    public net.minecraft.world.phys.Vec3 getRenderOffset(Chumak entity, float partialTick) {
+                        return entity.isSitting() ? new net.minecraft.world.phys.Vec3(0, -0.6, 0) : super.getRenderOffset(entity, partialTick);
+                    }
+                });
         event.registerEntityRenderer(VizCart.TYPE.get(), CartRenderer::new);
+        for (var type : java.util.List.of(Maister.KOVAL, Maister.ZNAKHARKA, Maister.SUDIA)) {
+            event.registerEntityRenderer(type.get(), context -> {
+                var model = new HumanoidModel<Maister>(context.bakeLayer(CHUMAK));
+                for (String part : new String[] {"brim", "crown", "fur", "pipe", "bowl", "earring"}) {
+                    model.head.getChild(part).visible = false;
+                }
+                model.body.getChild("bag").visible = type == Maister.ZNAKHARKA;
+                return new Dressed<Maister>(context, model, type.getId().getPath(), 1);
+            });
+        }
         event.registerEntityRenderer(Garmata.TYPE.get(), CannonRenderer::new);
+        event.registerEntityRenderer(Chaika.TYPE.get(), BoatModel::new);
         event.registerEntityRenderer(Yadro.TYPE.get(), context ->
                 new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 2.2F, false));
     }

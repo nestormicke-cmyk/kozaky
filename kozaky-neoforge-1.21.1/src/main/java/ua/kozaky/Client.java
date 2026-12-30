@@ -65,6 +65,9 @@ public class Client {
     @SubscribeEvent
     static void setup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
         top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(Kozaky.LIULKA.get(), PipeRenderer::new);
+        worn(Kozaky.OBEREH_KULI.get(), false, 0.08F, 0.24F, -0.23F, 0, 0, 0, 0.35F);
+        worn(Kozaky.OBEREH_BII.get(), false, -0.09F, 0.24F, -0.235F, 0, 0, 0, 0.35F);
+        worn(Kozaky.OBEREH_KIN.get(), false, 0.0F, 0.4F, -0.24F, 0, 0, 0, 0.35F);
         // head, x, y, z, roll, pitch, yaw, scale
         // head, x, y, z, roll, pitch, yaw, scale (clothes reach 0.19 from the middle of the body)
         worn(Kozaky.NAMYSTO.get(), false, 0.0F, 0.14F, -0.22F, 0, 0, 0, 0.45F);

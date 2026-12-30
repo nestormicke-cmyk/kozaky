@@ -32,7 +32,7 @@ public class Bunchuk extends Item {
                     }
                 } else if (mine) {
                     count++;
-                } else if (count < limit && data.contains("kozaky_home") && !data.hasUUID("kozaky_leader")
+                } else if (!(cossack instanceof Maister) && count < limit && data.contains("kozaky_home") && !data.hasUUID("kozaky_leader")
                         && !cossack.getTags().contains("kozaky_captive")) {
                     data.putUUID("kozaky_leader", player.getUUID());
                     count++;

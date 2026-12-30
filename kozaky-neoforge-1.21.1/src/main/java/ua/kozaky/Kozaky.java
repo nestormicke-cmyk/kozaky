@@ -205,6 +205,24 @@ public class Kozaky {
 
     static final DeferredItem<Item> HARMATA = ITEMS.register("harmata", () -> new Harmata(new Item.Properties().stacksTo(1)));
 
+    static final DeferredItem<Item> OBEREH_KULI = ITEMS.registerSimpleItem("obereh_kuli", new Item.Properties().stacksTo(1));
+    static final DeferredItem<Item> OBEREH_BII = ITEMS.registerSimpleItem("obereh_bii", new Item.Properties().stacksTo(1));
+    static final DeferredItem<Item> OBEREH_KIN = ITEMS.registerSimpleItem("obereh_kin", new Item.Properties().stacksTo(1));
+    static final DeferredItem<Item> KOSTI = ITEMS.register("kosti", () -> new Kosti(new Item.Properties().stacksTo(1)));
+    static final DeferredItem<Item> CHAIKA = ITEMS.register("chaika", () -> new ChaikaItem(new Item.Properties().stacksTo(1)));
+
+    static {
+        Food.BLOCKS.register("chaika_model", () -> new net.minecraft.world.level.block.Block(BlockBehaviour.Properties.of().noOcclusion()));
+        var hive = Food.BLOCKS.register("vulyk", () -> new Brew(BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion(),
+                net.minecraft.world.level.block.Block.box(2, 0, 2, 14, 15, 14), () -> Items.DANDELION, () -> Items.HONEY_BOTTLE));
+        ITEMS.registerSimpleBlockItem("vulyk", hive);
+    }
+
+    static {
+        var anvil = Food.BLOCKS.register("kovadlo", () -> new Kovadlo(BlockBehaviour.Properties.of().strength(3.0F).sound(SoundType.METAL).noOcclusion()));
+        ITEMS.registerSimpleBlockItem("kovadlo", anvil);
+    }
+
     static DeferredItem<Item> dish(String name, int nutrition) {
         var block = Food.register(name, nutrition, 0.7F);
         return ITEMS.register(name, () -> new ItemNameBlockItem(block.get(), new Item.Properties().stacksTo(16)
@@ -259,6 +277,8 @@ public class Kozaky {
         Moskovyt.TYPE.getId();
         Garmata.TYPE.getId();
         Yadro.TYPE.getId();
+        Chaika.TYPE.getId();
+        Maister.KOVAL.getId();
         VizCart.TYPE.getId();
         Ordynets.TYPES.register(bus);
         ITEMS.register(bus);

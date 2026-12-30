@@ -21,6 +21,7 @@ public class Mishen extends Block {
         double y = axis == Direction.Axis.Y ? 0 : Math.abs(d.y);
         double z = axis == Direction.Axis.Z ? 0 : Math.abs(d.z);
         int points = Math.max(1, 10 - (int) (Math.max(x, Math.max(y, z)) * 20));
+        Zmahannia.shot(player, points);
         int distance = (int) Math.round(player.position().distanceTo(hit.getLocation()));
         player.displayClientMessage(Component.translatable("kozaky.target", points, distance), true);
         level.playSound(null, hit.getBlockPos(), SoundEvents.ARROW_HIT_PLAYER, SoundSource.BLOCKS, 1.0F, 0.5F + points * 0.1F);

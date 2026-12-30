@@ -21,14 +21,18 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/** A drink: a short bonus, and a heavy head after too many. It can stand on a table. */
+/** Four drinks, each with its own gifts and its own hangover. */
+@EventBusSubscriber(modid = Kozaky.ID)
 public class Napii extends ItemNameBlockItem {
-    private final Holder<MobEffect> bonus;
+    private final String kind;
 
-    private Napii(Block block, Properties props, Holder<MobEffect> bonus) {
+    private Napii(Block block, Properties props, String kind) {
         super(block, props);
-        this.bonus = bonus;
+        this.kind = kind;
     }
 
     static class Bottle extends Block {
@@ -40,45 +44,92 @@ public class Napii extends ItemNameBlockItem {
         }
     }
 
-    static void register(String name, Holder<MobEffect> bonus) {
+    private static void register(String name) {
         var block = Food.BLOCKS.register(name, () -> new Bottle(BlockBehaviour.Properties.of().instabreak()
                 .sound(SoundType.GLASS).noOcclusion()));
         Kozaky.ITEMS.register(name, () -> new Napii(block.get(), new Properties().stacksTo(16)
                 .food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.1F).alwaysEdible()
-                        .usingConvertsTo(Items.GLASS_BOTTLE).build()), bonus));
+                        .usingConvertsTo(Items.GLASS_BOTTLE).build()), name));
     }
 
     static void load() {
-        register("horilka", MobEffects.DAMAGE_RESISTANCE);
-        register("medovukha", MobEffects.REGENERATION);
-        register("pyvo", MobEffects.DIG_SPEED);
-        register("nalyvka", MobEffects.ABSORPTION);
+        register("horilka");
+        register("medovukha");
+        register("pyvo");
+        register("nalyvka");
     }
 
     @Override
     public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.DRINK; }
 
+    private static void give(Player player, Holder<MobEffect> effect, int seconds, int level) {
+        player.addEffect(new MobEffectInstance(effect, seconds * 20, level));
+    }
+
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
-        if (!level.isClientSide && entity instanceof Player player) {
-            var data = player.getPersistentData();
-            long now = level.getGameTime();
-            // one cup wears off each minute
-            int cups = (int) Math.max(0, data.getInt("kozaky_cups") - (now - data.getLong("kozaky_drank")) / 1200) + 1;
-            data.putInt("kozaky_cups", cups);
-            data.putLong("kozaky_drank", now);
-            player.addEffect(new MobEffectInstance(bonus, 1200, 0));
-            if (cups >= 3) {
-                player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 300, 0));
-                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 300, 0));
-                player.displayClientMessage(Component.translatable("kozaky.drunk"), true);
+        if (level.isClientSide || !(entity instanceof Player player)) return result;
+        var data = player.getPersistentData();
+        long now = level.getGameTime();
+        // one cup wears off each minute
+        int cups = (int) Math.max(0, data.getInt("kozaky_cups") - (now - data.getLong("kozaky_drank")) / 1200) + 1;
+        data.putInt("kozaky_cups", cups);
+        data.putLong("kozaky_drank", now);
+        boolean drunk = cups >= 3;
+        switch (kind) {
+            case "horilka" -> {
+                // courage: hits harder, feels less, sees worse
+                give(player, MobEffects.DAMAGE_BOOST, 60, 1);
+                give(player, MobEffects.DAMAGE_RESISTANCE, 60, 0);
+                player.setTicksFrozen(0);
+                give(player, MobEffects.CONFUSION, drunk ? 25 : 8, 0);
+                if (drunk) give(player, MobEffects.BLINDNESS, 8, 0);
             }
-            if (cups >= 5) {
-                player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0));
-                player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 600, 0));
+            case "medovukha" -> {
+                // warm honey: heals, brings luck, then makes sleepy
+                give(player, MobEffects.REGENERATION, 30, 1);
+                give(player, MobEffects.LUCK, 180, 0);
+                if (drunk) {
+                    give(player, MobEffects.MOVEMENT_SLOWDOWN, 45, 1);
+                    give(player, MobEffects.DARKNESS, 10, 0);
+                }
+            }
+            case "pyvo" -> {
+                // a working drink: faster hands and a full belly
+                give(player, MobEffects.DIG_SPEED, 120, 1);
+                player.getFoodData().eat(5, 0.6F);
+                if (drunk) {
+                    give(player, MobEffects.HUNGER, 30, 1);
+                    give(player, MobEffects.WEAKNESS, 45, 0);
+                }
+            }
+            default -> {
+                // cherry liqueur: light feet and dancing
+                give(player, MobEffects.MOVEMENT_SPEED, 60, 1);
+                give(player, MobEffects.JUMP, 60, 1);
+                give(player, MobEffects.ABSORPTION, 90, 1);
+                if (drunk) {
+                    give(player, MobEffects.SLOW_FALLING, 20, 0);
+                    give(player, MobEffects.CONFUSION, 15, 0);
+                }
             }
         }
+        if (drunk) {
+            data.putLong("kozaky_stagger", now + 600);
+            player.displayClientMessage(Component.translatable("kozaky.drunk." + kind), true);
+        }
         return result;
+    }
+
+    // a drunk cossack does not walk straight
+    @SubscribeEvent
+    static void stagger(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide || player.tickCount % 30 != 0 || !player.onGround() || player.isPassenger()) return;
+        if (player.getPersistentData().getLong("kozaky_stagger") <= player.level().getGameTime()) return;
+        var random = player.getRandom();
+        player.push((random.nextDouble() - 0.5) * 0.5, 0, (random.nextDouble() - 0.5) * 0.5);
+        player.hurtMarked = true;
     }
 }
