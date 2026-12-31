@@ -13,6 +13,10 @@ public class KkCommands {
     @SubscribeEvent
     static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("kk")
+                .then(Commands.literal("talk").then(Commands.argument("what", StringArgumentType.word()).executes(c -> {
+                    Liudy.act(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "what"));
+                    return 1;
+                })))
                 .then(Commands.literal("smith").then(Commands.argument("what", StringArgumentType.word()).executes(c -> {
                     Kuznia.act(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "what"));
                     return 1;

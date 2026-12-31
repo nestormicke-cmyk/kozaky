@@ -80,7 +80,8 @@ public class Ordynets extends Monster implements RangedAttackMob {
             event.put(Chumak.TYPE.get(), net.minecraft.world.entity.Mob.createMobAttributes()
                     .add(Attributes.MAX_HEALTH, 30).add(Attributes.ATTACK_DAMAGE, 5).add(Attributes.MOVEMENT_SPEED, 0.5)
                     .add(Attributes.FOLLOW_RANGE, 48).build());
-            for (var type : java.util.List.of(Maister.KOVAL, Maister.ZNAKHARKA, Maister.SUDIA)) {
+            for (var type : java.util.List.of(Maister.KOVAL, Maister.ZNAKHARKA, Maister.SUDIA, Maister.KOBZAR, Maister.PIP,
+                    Maister.VOROZHKA, Maister.PYSAR)) {
                 event.put(type.get(), net.minecraft.world.entity.Mob.createMobAttributes()
                         .add(Attributes.MAX_HEALTH, 30).add(Attributes.MOVEMENT_SPEED, 0.45)
                         .add(Attributes.ATTACK_DAMAGE, 3).add(Attributes.FOLLOW_RANGE, 24).build());

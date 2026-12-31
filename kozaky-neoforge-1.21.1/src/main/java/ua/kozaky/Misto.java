@@ -96,6 +96,10 @@ public class Misto {
             Maister.spawn(level, Maister.KOVAL, center.offset(14, 1, -22));
             Maister.spawn(level, Maister.ZNAKHARKA, center.offset(-13, 1, 4));
             Maister.spawn(level, Maister.SUDIA, center.offset(13, 1, 4));
+            Maister.spawn(level, Maister.KOBZAR, center.offset(5, 1, 9));
+            Maister.spawn(level, Maister.PIP, center.offset(0, 1, 15));
+            Maister.spawn(level, Maister.VOROZHKA, center.offset(-12, 1, 12));
+            Maister.spawn(level, Maister.PYSAR, center.offset(3, 1, -14));
         });
         for (int x : new int[] {-33, -20, 20, 33}) later(level, center, x, 23, Direction.NORTH, "kamyanytsia_" + random.nextInt(4));
         for (int z : new int[] {-8, 8}) {

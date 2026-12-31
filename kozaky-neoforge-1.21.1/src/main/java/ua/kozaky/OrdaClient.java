@@ -222,7 +222,8 @@ public class OrdaClient {
                     }
                 });
         event.registerEntityRenderer(VizCart.TYPE.get(), CartRenderer::new);
-        for (var type : java.util.List.of(Maister.KOVAL, Maister.ZNAKHARKA, Maister.SUDIA)) {
+        for (var type : java.util.List.of(Maister.KOVAL, Maister.ZNAKHARKA, Maister.SUDIA, Maister.KOBZAR, Maister.PIP,
+                    Maister.VOROZHKA, Maister.PYSAR)) {
             event.registerEntityRenderer(type.get(), context -> {
                 var model = new HumanoidModel<Maister>(context.bakeLayer(CHUMAK));
                 for (String part : new String[] {"brim", "crown", "fur", "pipe", "bowl", "earring"}) {

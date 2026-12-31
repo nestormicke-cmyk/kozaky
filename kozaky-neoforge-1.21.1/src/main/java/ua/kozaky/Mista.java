@@ -93,6 +93,8 @@ public class Mista {
             JOBS.add(() -> {
                 Maister.spawn(level, Maister.ZNAKHARKA, center.offset(-6, 1, -3));
                 Maister.spawn(level, Maister.SUDIA, center.offset(6, 1, -3));
+                Maister.spawn(level, Maister.KOBZAR, center.offset(-6, 1, 3));
+                Maister.spawn(level, Maister.VOROZHKA, center.offset(6, 1, 3));
             });
         }
         // wheat all around

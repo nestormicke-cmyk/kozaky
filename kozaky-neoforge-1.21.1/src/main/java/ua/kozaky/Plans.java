@@ -33,6 +33,7 @@ public class Plans {
                 plan.put(x, y, z, state);
                 if (plan.level().getBlockEntity(plan.at(x, y, z)) instanceof Torba.Store chest) Skarby.fill(chest, plan.level().getRandom());
             }
+            if (name.startsWith("kamyanytsia")) Svitlytsia.furnish(plan, plan.level().getRandom());
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
         }

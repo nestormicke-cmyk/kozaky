@@ -11,7 +11,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 /** Smith, herbalist woman and master of games: each opens a menu in the chat. */
 public class Maister extends Chumak {
     static final DeferredHolder<EntityType<?>, EntityType<Maister>> KOVAL = register("koval"), ZNAKHARKA = register("znakharka"),
-            SUDIA = register("sudia");
+            SUDIA = register("sudia"),
+            KOBZAR = register("kobzar"), PIP = register("pip"), VOROZHKA = register("vorozhka"), PYSAR = register("pysar");
 
     private static DeferredHolder<EntityType<?>, EntityType<Maister>> register(String name) {
         return Ordynets.TYPES.register(name, () -> EntityType.Builder.<Maister>of(Maister::new, MobCategory.CREATURE)
@@ -38,7 +39,8 @@ public class Maister extends Chumak {
         if (!level().isClientSide && hand == InteractionHand.MAIN_HAND && !Stosunky.enemy(player)) {
             if (getType() == KOVAL.get()) Kuznia.menu(player);
             else if (getType() == ZNAKHARKA.get()) Znakhar.menu(player);
-            else Zmahannia.menu(player);
+            else if (getType() == SUDIA.get()) Zmahannia.menu(player);
+            else Liudy.menu(player, getType());
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }

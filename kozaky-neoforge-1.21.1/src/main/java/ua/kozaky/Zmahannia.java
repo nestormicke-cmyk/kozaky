@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -50,8 +49,8 @@ public class Zmahannia {
         game.start = player.blockPosition();
         var world = player.serverLevel();
         if (kind.equals("race")) {
-            game.mark = world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                    game.start.relative(player.getDirection(), 30 + level * 15));
+            BlockPos far = game.start.relative(player.getDirection(), 30 + level * 15);
+            game.mark = Dorohy.ground(world, far.getX(), game.start.getY(), far.getZ());
             game.limit = new int[] {700, 640, 560}[level - 1];
         } else if (kind.equals("shoot")) {
             game.goal = new int[] {25, 35, 44}[level - 1];
@@ -113,21 +112,28 @@ public class Zmahannia {
         }
         if (!game.kind.equals("race")) return;
         var world = player.serverLevel();
-        if (game.time % 10 == 0 && !game.turned) {
-            world.sendParticles(player, ParticleTypes.END_ROD, true, game.mark.getX() + 0.5, game.mark.getY() + 4,
-                    game.mark.getZ() + 0.5, 60, 0.2, 4, 0.2, 0);
+        BlockPos goal = game.turned ? game.start : game.mark;
+        if (game.time % 5 == 0) {
+            // a tall pillar of light at the goal, and an arrow on the screen
+            for (int h = 0; h < 30; h += 2) {
+                world.sendParticles(player, ParticleTypes.END_ROD, true, goal.getX() + 0.5, goal.getY() + h, goal.getZ() + 0.5,
+                        3, 0.25, 0.8, 0.25, 0);
+                world.sendParticles(player, ParticleTypes.FLAME, true, goal.getX() + 0.5, goal.getY() + h + 1, goal.getZ() + 0.5,
+                        2, 0.15, 0.5, 0.15, 0);
+            }
+            player.displayClientMessage(Component.literal(Dorohy.arrow(player, goal) + "   " + (game.limit - game.time) / 20 + " с"), true);
         }
         // the rival runs there and back in the given time
         double part = (double) game.time / game.limit * 2;
         double along = part <= 1 ? part : 2 - part;
         double x = game.start.getX() + (game.mark.getX() - game.start.getX()) * along + 2.5;
         double z = game.start.getZ() + (game.mark.getZ() - game.start.getZ()) * along + 0.5;
-        BlockPos ground = world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(x, 0, z));
+        BlockPos ground = Dorohy.ground(world, (int) Math.floor(x), game.start.getY(), (int) Math.floor(z));
         game.rival.getNavigation().stop();
         game.rival.teleportTo(x, ground.getY(), z);
         if (!game.turned && player.blockPosition().distSqr(game.mark) < 36) {
             game.turned = true;
-            player.displayClientMessage(Component.translatable("kozaky.games.back"), true);
+            player.displayClientMessage(Component.translatable("kozaky.games.back"), false);
         } else if (game.turned && player.blockPosition().distSqr(game.start) < 36) {
             end(player, true);
         }
